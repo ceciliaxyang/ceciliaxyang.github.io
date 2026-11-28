@@ -803,6 +803,8 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
   .sheet { --sheet-peek: calc(150px + env(safe-area-inset-bottom)); }
   /* first visit: no sheet at all until the deal slides it up (past its shadow too) */
   .sheet.away, .sheet.away.collapsed { transform: translateY(calc(100% + 32px)); }
+  /* and on the landing it starts there, from the very first paint, rather than showing and then sliding down */
+  body.landing .sheet, body.landing .sheet.collapsed { transform: translateY(calc(100% + 32px)); transition: none; }
   .fab, .coach { bottom: calc(var(--sheet-h, 446px) + 17px); transition: bottom .35s var(--ease); }
   .fab { left: max(10px, env(safe-area-inset-left)); }
   .coach { right: max(10px, env(safe-area-inset-right)); }
