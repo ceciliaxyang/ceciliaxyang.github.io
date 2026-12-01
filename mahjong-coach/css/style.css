@@ -30,7 +30,7 @@
      --opp  every opponent's tiles, all three seats alike */
   --tgap: 3px;   /* between tiles, everywhere (2px on phones) */
   --ggap: 12px;  /* between groups of tiles: called sets, flowers, rows of discards (8px on phones) */
-  --depth: .24;  /* a tile's 3D edge, as a share of its width (+ a 1px rim): a thick block, like a real tile; was .13 */
+  --depth: .46;  /* a tile's 3D edge, as a share of its width (+ a 1px rim): Mahjong Setup's thickness (4.6 on a 10-wide tile, js/table.js T); was .24, then .13 before that */
   --tile-r: 1.5;  /* tile height ÷ width: 2:3, closer to a real tile standing up (was 1.333, then 1.42) */
   --lg: clamp(22px, calc((100vw - 56px) / 15), 54px);
   --mid: calc(var(--lg) * .8);
@@ -232,7 +232,8 @@ span.scope { cursor: default; }
    the white box (discards + the latest move) and you. All three opponent labels sit along the top. */
 .table {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 64px; align-items: start;  /* at most 64px either side of the white box */
-  --top-w: var(--opp); --side-w: var(--opp);
+  --top-w: var(--opp);
+  --side-w: calc(var(--opp) * 1.24 / (1 + var(--depth)));   /* the side columns stand as tall as they did with the thinner .24 tiles, so they stay clear of the buttons below */
 }
 .seat { display: flex; flex-direction: column; align-items: center; gap: 24px; min-width: 0; }
 .seat-top { --seat-w: var(--top-w); }

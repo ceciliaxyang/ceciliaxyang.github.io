@@ -12,7 +12,7 @@ const GHOST_W = 40;  // every flying tile is drawn at this width and scaled to f
    the face rectangle's extent along an axis, plus half the edge's drop projected on it (the centre moves down by
    the other half, the same for every tile, so it cancels out between two tiles). The extra axis (1, 0) is the
    sweep's own side. */
-const DEPTH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--depth")) || 0.24;
+const DEPTH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--depth")) || 0.46;
 const dropOf = (w) => w * DEPTH + 1;
 const footAxes = (ra, rb) => [[Math.cos(ra), Math.sin(ra)], [-Math.sin(ra), Math.cos(ra)], [Math.cos(rb), Math.sin(rb)], [-Math.sin(rb), Math.cos(rb)], [1, 0]];
 const footExt = (hw, hh, drop) => (r, ux, uy) => hw * Math.abs(Math.cos(r) * ux + Math.sin(r) * uy) + hh * Math.abs(-Math.sin(r) * ux + Math.cos(r) * uy) + (drop / 2) * Math.abs(uy);
