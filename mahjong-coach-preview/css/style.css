@@ -282,6 +282,8 @@ span.scope { cursor: default; }
 }
 .seat-right .tile svg { transform: translate(-50%, -50%) rotate(-90deg); }
 .seat-left .meld, .seat-right .meld, .seat-left .flowers, .seat-right .flowers { flex-direction: column; gap: var(--tgap); padding: 0; }
+/* down a side column each tile sits over the lower part of the side above it (every tile keeps its full side; the next simply covers some), so the columns fit short screens */
+.seat-left :is(.backs, .meld, .flowers) > .tile:not(:last-child), .seat-right :is(.backs, .meld, .flowers) > .tile:not(:last-child) { margin-bottom: calc(var(--dd) * var(--side-overlap-keep, .6) + 1px - var(--tgap)); }
 .meld { display: inline-flex; gap: var(--tgap); }
 .flowers { display: inline-flex; gap: var(--tgap); }
 
