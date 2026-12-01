@@ -282,12 +282,8 @@ span.scope { cursor: default; }
 }
 .seat-right .tile svg { transform: translate(-50%, -50%) rotate(-90deg); }
 .seat-left .meld, .seat-right .meld, .seat-left .flowers, .seat-right .flowers { flex-direction: column; gap: var(--tgap); padding: 0; }
-/* down a side column each tile lies just past the one above, the same gap as the player opposite; its side tucks under the next tile, so only the last one shows its full thickness */
-.seat-left :is(.backs, .meld, .flowers) > .tile:not(:last-child), .seat-right :is(.backs, .meld, .flowers) > .tile:not(:last-child) { margin-bottom: 0; }
-/* … with a sliver of table between them, like the gaps in the row opposite: the page colour over the seam where the side above shows */
-.seat-left :is(.backs, .meld, .flowers) > .tile + .tile::before, .seat-right :is(.backs, .meld, .flowers) > .tile + .tile::before {
-  content: ""; position: absolute; left: -1px; right: calc(var(--w) * -.12); top: calc(-1 * var(--tgap)); height: var(--tgap); background: var(--page); pointer-events: none;
-}
+/* down a side column each tile lies just past the one above, with the same sliver of table between them as the row opposite; a tile's side and shadow would sit under the next tile (and fill in its rounded corners), so only the last one draws them */
+.seat-left :is(.backs, .meld, .flowers) > .tile:not(:last-child), .seat-right :is(.backs, .meld, .flowers) > .tile:not(:last-child) { margin-bottom: 0; --sides: 0 0 0 transparent; --drop: 0 0 0 transparent; }
 .meld { display: inline-flex; gap: var(--tgap); }
 .flowers { display: inline-flex; gap: var(--tgap); }
 
