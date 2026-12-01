@@ -798,6 +798,12 @@ function renderBar() {
       btns.push(`<button type="button" class="btn" data-act="discard">Discard</button>`);
     }
     const o = G.actOptions(state, 0);
+    // a tile you could kong (four in hand, or the fourth for a peng you've set down): Kong sits beside Discard
+    const kg = selected !== null ? o.kongs.find((x) => x.k === kindOf(selected)) : null;
+    if (kg) {
+      say = kg.type === "add" ? "Press Kong to add it to your peng, or Discard." : "Press Kong to set down all four, or Discard.";
+      btns.unshift(`<button type="button" class="btn" data-act="kong"><span class="call-zh">${callChar("kong")}</span>${term("kong", true)}</button>`);
+    }
     if (o.tsumo && o.tsumo.legal) {
       // a winning hand: Mahjong is the only button (no discarding)
       // like a win off a discard: the tile that won it shows in the tile-in-play spot (the one you just drew)
@@ -1084,6 +1090,10 @@ $("bar").addEventListener("click", (e) => {
   if (a && myTurn()) {
     if (a.dataset.act === "discard" && selected !== null) act({ type: "discard", id: selected });
     if (a.dataset.act === "putback") { selected = null; render(); }
+    if (a.dataset.act === "kong" && selected !== null) {
+      const kg = G.actOptions(state, 0).kongs.find((x) => x.k === kindOf(selected));
+      if (kg) act({ type: "kong", k: kg.k, kongType: kg.type });
+    }
     if (a.dataset.act === "mahjong") mahjongOnTurn();
     return;
   }
