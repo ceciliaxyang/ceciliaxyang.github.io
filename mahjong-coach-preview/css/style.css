@@ -766,7 +766,7 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
   .sheet .act-left { gap: 16px; }
   .sheet .bar .say { font-size: 16px; line-height: 20px; white-space: normal; }
   .sheet .bar .say .say-more { display: block; }
-  .sheet .bar .inplay { height: calc(54px * var(--tile-r)); }
+  .sheet .bar .inplay { height: calc(54px * (var(--tile-r) + var(--depth)) + 1px); }   /* the tiles and their sides, so the button sits a full gap below */
   .sheet .bar .inplay .tile { --w: 54px; }
   /* your hand runs almost edge to edge: 14 tiles across the screen with 8px either side */
   /* discards match your hand's tile size */
