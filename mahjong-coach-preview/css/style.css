@@ -568,9 +568,9 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
 .pane-body h3 { margin: 8px 0 16px; font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -.8px; text-wrap: balance; }
 .pane-body p { margin: 0 0 14px; font-size: 15px; line-height: 23px; color: var(--text); }
 .pane-body p .tile, .pane-body li .tile { vertical-align: -7px; margin: 0 1px; }
-/* drawn flat (no side or shadow) with a fine outline: a tile inside a sentence, so it reads like a word, and every tile in the coach panel */
-:is(.pane, .why-list, .bar .say) .tile { margin-bottom: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
-.pane .tile.empty { box-shadow: none; }   /* an empty slot keeps just its dotted outline */
+/* drawn flat (no side or shadow) with a fine outline: a tile inside a sentence, so it reads like a word, and the coach panel's small tiles (its green suggestion box keeps them 3D) */
+:is(.pane, .why-list, .bar .say) .tile:not(.compare-card .tile) { margin-bottom: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
+.pane .tile.empty:not(.compare-card .tile) { box-shadow: none; }   /* an empty slot keeps just its dotted outline */
 /* the footnote at the end of every coach card (Figma 2467:40844): how far you are from winning, then your hand as
    four sets and a pair in 20px tiles, an empty tile numbered 1, 2, … for each tile still missing */
 .pane-body .pane-foot { display: flex; flex-direction: column; gap: 12px; margin: 20px 0 0; padding: 16px 0 6px; border-top: 1px solid var(--hair); }  /* + the buttons' own 38px = 44px to Got it */
