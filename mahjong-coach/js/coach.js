@@ -637,7 +637,7 @@ export function hint(state) {
     let html = `${lead}${why}${pairNote}${keptHtml}`
       + `<p>Your top choices:</p><ul class="hint-list">${rows}</ul>`;
     if (ranked.threats.length) html += `<p class="tip">Heads up: ${ranked.threats.map((q) => state.players[q].name).join(" and ")} may be close to winning. Tiles they threw away are safe.</p>`;
-    if (opts.kongs.length) html += `<p class="tip">You can make a <i>kong</i> with ${opts.kongs.map((x) => t(x.k)).join("")}: tap ${opts.kongs.length > 1 ? "one" : "it"}, then <b>Kong</b>. You'll get an extra tile.</p>`;
+    if (opts.kongs.length) html += `<p class="tip">You can make a <i>kong</i> with ${opts.kongs.map((x) => t(x.k)).join("")}: ${opts.kongs.every((x) => x.type === "concealed") ? "tap all four" : opts.kongs.every((x) => x.type === "add") ? "tap it" : "tap all four (or the one for your peng)"}, then <b>Kong</b>. You'll get an extra tile.</p>`;
     return { title: "Here's what I'd do", pick: { k: best.k, ks: equal, label: equal.length > 1 ? "Throw one away" : "Throw away" }, html };
   }
   if (state.phase === "claim" && state.claim?.options[0] && !state.claim.responses[0]) {

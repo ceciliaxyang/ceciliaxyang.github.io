@@ -39,6 +39,7 @@ let moves = [];            // the hand summary: each of your decisions this hand
 let tookBack = 0;          // moves undone or taken back this hand
 let summarized = null;     // the result the coach has already summed up
 let selected = null;       // tile id raised in your hand
+let extra = [];            // more of the same tile raised with it, to set down four of a kind as a kong
 let dealing = false;       // the shuffle-and-deal animation is playing: nothing else moves
 let announce = null;       // a bot just called a peng / chow / kong: shown in the white box until you press Continue
 let epoch = 0;             // bumps to cancel pending bot timers (take-back, new game)
@@ -175,7 +176,7 @@ function act(action) {
   }
   else if (action.type === "tsumo") G.tsumo(state, 0);
   else if (action.type === "kong") G.declareKong(state, 0, action.k, action.kongType);
-  selected = null;
+  selected = null; extra = [];
   nudge = null;
   pane.hint = null;
   addNote(n, before);
@@ -309,7 +310,7 @@ function undo() {
   notes = notes.slice(0, h.notes);
   moves = moves.slice(0, h.moves);
   tookBack++;
-  announce = null; selected = null; callPick = []; nudge = null; pane.hint = null;
+  announce = null; selected = null; extra = []; callPick = []; nudge = null; pane.hint = null;
   resultClosed = false; resultAsked = false;
   hideBubble();
   update();
@@ -327,7 +328,7 @@ function takeBack(id) {
   epoch++;
   state = clone(n.snapshot);
   notes = notes.slice(0, i);
-  selected = null;
+  selected = null; extra = [];
   closePane();
   hideBubble();
   update();
@@ -739,7 +740,8 @@ function renderMe() {
   const hand = pl.hand.slice();
   const drawn = state.drawn !== null && state.current === 0 && hand.includes(state.drawn) ? state.drawn : null;
   const ids = handOrder(hand);
-  if (selected !== null && !ids.includes(selected)) selected = null;
+  if (selected !== null && !ids.includes(selected)) { selected = null; extra = []; }
+  extra = extra.filter((id) => ids.includes(id));
   if (!G.claimPendingFor(state, 0)) callPick = [];
   callPick = callPick.filter((id) => ids.includes(id));
   const picking = G.claimPendingFor(state, 0) && !state.lastDiscard.robbing;
@@ -759,14 +761,14 @@ function renderMe() {
   el.classList.toggle("live", live || picking);
   el.innerHTML = ids.map((id) => tileHtml(kindOf(id), {
     size: "lg", id, button: true,
-    cls: `${id === selected ? "sel" : ""} ${callPick.includes(id) ? "picked" : ""} ${id === drawn && isNew ? "new" : ""}`,
+    cls: `${id === selected || extra.includes(id) ? "sel" : ""} ${callPick.includes(id) ? "picked" : ""} ${id === drawn && isNew ? "new" : ""}`,
   })).join("");
   el.classList.toggle("manual", !prefs.autoSort);
   // a full hand (13 or 14 tiles) lines up with the white box's left and right edges
   el.classList.toggle("spread", ids.length >= 13);
   el.style.setProperty("--n", ids.length);  // lets CSS cap the stretched gaps
   // not `disabled`: with Autosort off you can rearrange tiles while others play
-  el.querySelectorAll(".tile").forEach((b) => { b.setAttribute("aria-disabled", String(!live && !picking)); b.setAttribute("aria-pressed", String(b.dataset.id == selected)); });
+  el.querySelectorAll(".tile").forEach((b) => { b.setAttribute("aria-disabled", String(!live && !picking)); b.setAttribute("aria-pressed", String(b.dataset.id == selected || extra.includes(+b.dataset.id))); });
 }
 
 const seenInPlay = new Set();
@@ -792,18 +794,18 @@ function renderBar() {
       : justDrew ? `You just drew <b>${tileName(kindOf(state.drawn))}</b>. Tap a tile to pick your discard.`
       : "Your turn. Tap a tile to pick your discard.";
     if (selected !== null) {
-      // the tile you picked shows in the tile-in-play spot. Only Discard throws it; tapping the tile puts it back
-      const k = kindOf(selected);
-      play = `<button type="button" class="inplay-pick" data-act="putback" aria-label="Put ${tileName(k)} back in your hand">${tileHtml(k, { size: "lg", title: false, cls: arrive(`s${selected}`) }).replace('<span class="tile', `<span data-fly-id="${selected}" class="tile`)}</button>`;
-      btns.push(`<button type="button" class="btn" data-act="discard">Discard</button>`);
+      // the tiles you picked show in the tile-in-play spot. Only Discard throws one; tapping a tile puts it back
+      play = [selected, ...extra].map((id) => { const k = kindOf(id); return `<button type="button" class="inplay-pick" data-act="putback" data-id="${id}" aria-label="Put ${tileName(k)} back in your hand">${tileHtml(k, { size: "lg", title: false, cls: arrive(`s${id}`) }).replace('<span class="tile', `<span data-fly-id="${id}" class="tile`)}</button>`; }).join("");
+      if (!extra.length) btns.push(`<button type="button" class="btn" data-act="discard">Discard</button>`);
     }
     const o = G.actOptions(state, 0);
-    // a tile you could kong (four in hand, or the fourth for a peng you've set down): Kong sits beside Discard
-    const kg = selected !== null ? o.kongs.find((x) => x.k === kindOf(selected)) : null;
-    if (kg) {
-      say = kg.type === "add" ? "Press Kong to add it to your peng, or Discard." : "Press Kong to set down all four, or Discard.";
-      btns.unshift(`<button type="button" class="btn" data-act="kong"><span class="call-zh">${callChar("kong")}</span>${term("kong", true)}</button>`);
-    }
+    // Kong appears once the set is in the box: all four lifted from your hand, or (for a peng you've set down)
+    // the fourth tile, which goes beside Discard
+    const kg = kongReady(o);
+    const kongBtn = `<button type="button" class="btn" data-act="kong"><span class="call-zh">${callChar("kong")}</span>${term("kong", true)}</button>`;
+    if (kg?.type === "concealed") { say = `Press Kong<span class="say-more"> to set down all four.</span>`; btns.push(kongBtn); }
+    else if (kg) { say = "Press Kong to add it to your peng, or Discard."; btns.unshift(kongBtn); }
+    else if (extra.length) say = `Lift all four<span class="say-more"> to set them down as a kong.</span>`;
     if (o.tsumo && o.tsumo.legal) {
       // a winning hand: Mahjong is the only button (no discarding)
       // like a win off a discard: the tile that won it shows in the tile-in-play spot (the one you just drew)
@@ -1078,9 +1080,26 @@ $("hand").addEventListener("click", (e) => {
   const wins = G.actOptions(state, 0).tsumo;
   if (wins && wins.legal) return;  // a winning hand: the only move is Mahjong
   const id = +b.dataset.id;
-  selected = selected === id ? null : id;
+  if (id === selected || extra.includes(id)) putBack(id);
+  // more of the tile you've lifted go up with it, but only when you hold all four (a kong you can declare)
+  else if (selected !== null && kindOf(id) === kindOf(selected) && G.actOptions(state, 0).kongs.some((x) => x.type === "concealed" && x.k === kindOf(id))) extra.push(id);
+  else { selected = id; extra = []; }
   render();
 });
+
+/* The kong your lifted tiles make: all four of a kind you hold, or one tile that matches a peng you've set down. */
+function kongReady(o) {
+  if (selected === null) return null;
+  const k = kindOf(selected);
+  if (extra.length === 3) return o.kongs.find((x) => x.type === "concealed" && x.k === k) || null;
+  if (!extra.length) return o.kongs.find((x) => x.type === "add" && x.k === k) || null;
+  return null;
+}
+/* Put one lifted tile back in your hand. */
+function putBack(id) {
+  if (extra.includes(id)) extra = extra.filter((x) => x !== id);
+  else if (id === selected) selected = extra.length ? extra.shift() : null;
+}
 
 $("bar").addEventListener("click", (e) => {
   if (announce && e.target.closest("[data-ann-ok]")) { announce = null; return update(); }
@@ -1089,9 +1108,9 @@ $("bar").addEventListener("click", (e) => {
   const a = e.target.closest("[data-act]");
   if (a && myTurn()) {
     if (a.dataset.act === "discard" && selected !== null) act({ type: "discard", id: selected });
-    if (a.dataset.act === "putback") { selected = null; render(); }
-    if (a.dataset.act === "kong" && selected !== null) {
-      const kg = G.actOptions(state, 0).kongs.find((x) => x.k === kindOf(selected));
+    if (a.dataset.act === "putback") { putBack(+a.dataset.id); render(); }
+    if (a.dataset.act === "kong") {
+      const kg = kongReady(G.actOptions(state, 0));
       if (kg) act({ type: "kong", k: kg.k, kongType: kg.type });
     }
     if (a.dataset.act === "mahjong") mahjongOnTurn();
@@ -1281,7 +1300,7 @@ async function startNextHand() {
   await dismissPane();
   epoch++;
   announce = null;
-  selected = null;
+  selected = null; extra = [];
   resultClosed = false;
   resultAsked = false;
   $("modal").hidden = true;
@@ -1308,7 +1327,7 @@ async function newGame() {
   resultClosed = false;
   resultAsked = false;
   nudge = null;
-  selected = null;
+  selected = null; extra = [];
   closePane();
   render();
   await dealAnimation(() => {
