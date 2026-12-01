@@ -88,13 +88,19 @@ function roleOf(k, c, unseen) {
   const waits = (hi - lo === 2 ? [lo + 1] : [lo - 1, hi + 1]).filter((w) => w >= 0 && w < 27 && suitOf(w) === suitOf(k));
   const left = waits.reduce((n, w) => n + unseen[w], 0);
   const gone = waits.length * 4 - left - waits.reduce((n, w) => n + (c[w] || 0), 0);
+  // counts in words, so "a 4 ... only 2 are left" doesn't read as more tile numbers
+  const COUNT = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight"];
+  const isAre = (n) => (n === 1 ? "is" : "are");
   const deadNote = left === 0 ? `, but those are all gone${waits.length === 1 ? goneNote(unseen, waits[0]) : ""}`
-    : left <= 2 && gone > 0 ? `, and only ${left} ${left === 1 ? "is" : "are"} left` : "";
+    : left <= 2 && gone > 0 ? `, and only ${COUNT[left]} ${isAre(left)} left` : "";
   const runs = waits.map((w) => [w, lo, hi].sort((a, b) => a - b).map(numOf).join("-")).join(" or ");
   return { kind: "shape", dead: left === 0, text: `next to your ${near.map((x) => numOf(x)).join(" and ")}. It needs a ${waits.map((w) => numOf(w)).join(" or ")} to make a run${deadNote}`,
     // for "Here's what I'd do": what would finish it, and how many of those are still out there
+    // a gap or an edge (3 _ 5, 1-2 _) has one tile that fits, four copies at most; two tiles side by side have
+    // two that fit. Say which, rather than "only 4 are left" when all four are still out there
     lead: `It needs a ${waits.map((w) => numOf(w)).join(" or ")} to make a run (${runs})${left === 0 ? deadNote
-      : `, and ${left <= 4 ? "only " : ""}${left} ${left === 1 ? "is" : "are"} left`}`, left };
+      : waits.length === 1 ? `. Only that one tile fits${left < 4 ? `, and ${COUNT[left]} of the four ${isAre(left)} left` : ""}`
+      : left <= 2 ? `, and only ${COUNT[left]} ${isAre(left)} left` : ""}`, left };
 }
 
 /* A finished run in hand c that uses tile k (k-2..k, k-1..k+1 or k..k+2), or null. */
