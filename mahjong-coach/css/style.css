@@ -30,7 +30,7 @@
      --opp  every opponent's tiles, all three seats alike */
   --tgap: 3px;   /* between tiles, everywhere (2px on phones) */
   --ggap: 12px;  /* between groups of tiles: called sets, flowers, rows of discards (8px on phones) */
-  --depth: .24;  /* a tile's 3D edge, as a share of its width (+ a 1px rim): a thick block, like a real tile; was .13 */
+  --depth: .35;  /* a tile's 3D edge, as a share of its width (+ a 1px rim): between Coach's earlier .24 and Mahjong Setup's .46 (4.6 on a 10-wide tile, js/table.js T) */
   --tile-r: 1.5;  /* tile height ÷ width: 2:3, closer to a real tile standing up (was 1.333, then 1.42) */
   --lg: clamp(22px, calc((100vw - 56px) / 15), 54px);
   --mid: calc(var(--lg) * .8);
@@ -191,45 +191,55 @@ span.scope { cursor: default; }
 /* the buttons in the bar (Continue, Call, Discard, Mahjong) match the Coach me floating button */
 .bar .btn { height: 48px; padding: 0 24px; font-size: 14px; line-height: 18px; }
 
-/* Tiles: ivory face; seen from above, the bottom edge shows the tile's thickness like a real one: the white body,
-   then its green back layer (face down, the other way round: the green layer, then the white body). --sides is
-   that edge, reused by every state that changes the shadow (selected, picked, dragging, won). */
+/* Tiles, drawn in the shared tile style (css/tile-materials.css, generated from mahjong-setup/design/tile-materials.json:
+   change the style there, not here; the page picks it with data-tile-material on <html>). Seen from above, the side
+   facing you shows the tile's thickness, as bands of the style's colours (--tm-up-1 … next to the face first; each a
+   copy of the tile shifted one band further down), then a soft shadow on the table only down and a little to the
+   right (the light from the top left). --sides and --drop are reused by every state that changes the shadow
+   (selected, picked, dragging, won). The face: the style's ivory, with its sheen across the top left. */
 .tile {
   --w: var(--md);
-  --white-side: calc(var(--w) * var(--depth) * 2 / 3);  /* the edge is 2/3 white body, 1/3 green back layer */
-  --sides: 0 var(--white-side) 0 var(--edge), 0 calc(var(--w) * var(--depth)) 0 var(--edge-green), 0 calc(var(--w) * var(--depth) + 1px) 0 var(--edge-green-rim);
+  --dd: calc(var(--w) * var(--depth));   /* the thickness as seen */
+  --white-side: calc(var(--dd) * 2 / 3);
+  --sides: 0 calc(var(--dd) * 0.1) 0 var(--tm-up-1), 0 calc(var(--dd) * 0.2) 0 var(--tm-up-2), 0 calc(var(--dd) * 0.3) 0 var(--tm-up-3), 0 calc(var(--dd) * 0.4) 0 var(--tm-up-4), 0 calc(var(--dd) * 0.5) 0 var(--tm-up-5), 0 calc(var(--dd) * 0.6) 0 var(--tm-up-6), 0 calc(var(--dd) * 0.7) 0 var(--tm-up-7), 0 calc(var(--dd) * 0.8) 0 var(--tm-up-8), 0 calc(var(--dd) * 0.9) 0 var(--tm-up-9), 0 calc(var(--dd) + 1px) 0 var(--tm-up-10);
+  --drop: calc(var(--w) * .03) calc(var(--dd) + var(--w) * .035) 0 0 var(--tm-shadow-near),
+    calc(var(--w) * .06) calc(var(--dd) + var(--w) * .07) calc(var(--w) * .08) 0 var(--tm-shadow-far);
   position: relative; display: inline-block; flex-shrink: 0; width: var(--w); height: calc(var(--w) * var(--tile-r));
-  padding: 0; border: 0; border-radius: calc(var(--w) * .16); background: linear-gradient(#ffffff, var(--face));
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05), var(--sides), 0 calc(var(--w) * (var(--depth) + .04)) calc(var(--w) * .3) rgba(0, 0, 0, .12);
-  margin-bottom: calc(var(--w) * var(--depth) + 1px); vertical-align: top;
+  padding: 0; border: 0; border-radius: calc(var(--w) * .16);
+  background: linear-gradient(145deg, rgb(255 255 255 / var(--tm-face-gloss)) 0, rgb(255 255 255 / calc(var(--tm-face-gloss) * .25)) 34%, transparent 35%),
+    linear-gradient(var(--tm-face-ivory-1), var(--tm-face-ivory-2));
+  box-shadow: inset 0 0 0 1px var(--tm-face-hairline), var(--sides), var(--drop);
+  margin-bottom: calc(var(--dd) + 1px); vertical-align: top;
 }
 .tile svg { display: block; width: 100%; height: 100%; padding: 8% 6%; }
 .tile.lg { --w: var(--lg); }
 .tile.md { --w: var(--md); }
 .tile.sm { --w: var(--sm); }
 .tile.xs { --w: var(--xs); }
-/* face-down: the same 3D depth as a face-up tile (edge + 1px rim + shadow), just in the green back colours */
-/* Jade backs ("thin edges"): the body stays deep green while light seems to pass through the thin rim, with a faint
-   bright line along the top edge. The gradient tips a few degrees differently from tile to tile. */
+/* face-down: the same thickness and shadow, its side the other way up (--tm-down-…: the green back next to the top);
+   its top the style's jade, with a soft gleam down from the top edge (and, in the classic style, a catch of light
+   along that edge) */
 .tile.back, .tile.face-down {
-  --jade-a: 180deg;
-  /* upside down: the green back layer (1/3 of the edge) is on top, the white body (2/3) under it */
-  --sides: 0 calc(var(--w) * var(--depth) / 3) 0 #0b5a40, 0 calc(var(--w) * var(--depth)) 0 var(--edge), 0 calc(var(--w) * var(--depth) + 1px) 0 #c9c9c2;
-  background: linear-gradient(var(--jade-a), #127a5b, #0d6649);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08), inset 0 max(1px, calc(var(--w) * .033)) 0 rgba(150, 235, 200, .35),
-    inset 0 0 calc(var(--w) * .15) rgba(90, 200, 155, .22),
-    var(--sides), 0 calc(var(--w) * (var(--depth) + .04)) calc(var(--w) * .3) rgba(0, 0, 0, .12);
+  --sides: 0 calc(var(--dd) * 0.1) 0 var(--tm-down-1), 0 calc(var(--dd) * 0.2) 0 var(--tm-down-2), 0 calc(var(--dd) * 0.3) 0 var(--tm-down-3), 0 calc(var(--dd) * 0.4) 0 var(--tm-down-4), 0 calc(var(--dd) * 0.5) 0 var(--tm-down-5), 0 calc(var(--dd) * 0.6) 0 var(--tm-down-6), 0 calc(var(--dd) * 0.7) 0 var(--tm-down-7), 0 calc(var(--dd) * 0.8) 0 var(--tm-down-8), 0 calc(var(--dd) * 0.9) 0 var(--tm-down-9), 0 calc(var(--dd) + 1px) 0 var(--tm-down-10);
+  background: linear-gradient(color-mix(in srgb, var(--tm-back-gleam-color) calc(var(--tm-back-gleam-opacity-1) * 100%), transparent) 0,
+      color-mix(in srgb, var(--tm-back-gleam-color) calc(var(--tm-back-gleam-opacity-2) * 100%), transparent) 15%, transparent 42%),
+    linear-gradient(var(--tm-back-jade-1), var(--tm-back-jade-2));
+  box-shadow: inset 0 max(1px, calc(var(--w) * .033)) 0 var(--tm-back-edge-catch), var(--sides), var(--drop);
 }
-.tile.back:nth-child(3n + 1), .tile.face-down:nth-child(3n + 1) { --jade-a: 172deg; }
-.tile.back:nth-child(5n + 2), .tile.face-down:nth-child(5n + 2) { --jade-a: 189deg; }
-.tile.back:nth-child(7n + 3), .tile.face-down:nth-child(7n + 3) { --jade-a: 176deg; }
 .tile.face-down svg { visibility: hidden; }
+/* on a white surface (the phone's bottom panel, pop-up cards; the coach panel's tiles are flat) a tile's white top would melt into it: a fine outline and a soft
+   shadow on every side keep its edge, while tiles on the beige table keep the shared stone look exactly */
+:is(.sheet, .modal-card) .tile {
+  --tm-face-hairline: rgba(0, 0, 0, .05);
+  --drop: calc(var(--w) * .03) calc(var(--dd) + var(--w) * .035) 0 0 var(--tm-shadow-near),
+    calc(var(--w) * .06) calc(var(--dd) + var(--w) * .07) calc(var(--w) * .08) 0 var(--tm-shadow-far), 0 0 8px rgba(0, 0, 0, .07);
+}
 
 /* Table: the side players' columns on the left and right; the middle column holds the player opposite,
    the white box (discards + the latest move) and you. All three opponent labels sit along the top. */
 .table {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 64px; align-items: start;  /* at most 64px either side of the white box */
-  --top-w: var(--opp); --side-w: var(--opp);
+  --top-w: var(--opp); --side-w: var(--opp);   /* every opponent's tiles the same size (the side columns may run behind the round buttons below: fine, they float) */
 }
 .seat { display: flex; flex-direction: column; align-items: center; gap: 24px; min-width: 0; }
 .seat-top { --seat-w: var(--top-w); }
@@ -279,6 +289,8 @@ span.scope { cursor: default; }
 }
 .seat-right .tile svg { transform: translate(-50%, -50%) rotate(-90deg); }
 .seat-left .meld, .seat-right .meld, .seat-left .flowers, .seat-right .flowers { flex-direction: column; gap: var(--tgap); padding: 0; }
+/* down a side column each tile sits over the lower part of the side above it (every tile keeps its full side; the next simply covers some), so the columns fit short screens */
+.seat-left :is(.backs, .meld, .flowers) > .tile:not(:last-child), .seat-right :is(.backs, .meld, .flowers) > .tile:not(:last-child) { margin-bottom: calc(var(--dd) * var(--side-overlap-keep, .6) + 1px - var(--tgap)); }
 .meld { display: inline-flex; gap: var(--tgap); }
 .flowers { display: inline-flex; gap: var(--tgap); }
 
@@ -329,7 +341,7 @@ span.scope { cursor: default; }
   .felt { gap: 32px; margin-top: calc(-16px - var(--opp) * var(--depth) - 1px); }
   /* the prompt: 24px above, 28px from the words to the tile in play, 36px to the button, 32px below */
   body .bar { border-radius: 0; gap: 36px; padding: 24px 32px 32px;
-    height: calc(24px + 20px + 28px + var(--lg) * var(--tile-r) + 36px + 48px + 32px); }
+    height: calc(24px + 20px + 28px + var(--lg) * (var(--tile-r) + var(--depth)) + 1px + 36px + 48px + 32px); }
   body .bar:not(.compact) .act-left { gap: 28px; }
   body .center > .me { margin-top: -14px; }  /* 32px under the line */
   /* no line (Figma 2429:33813): 96px from the button to your tiles, 32 + 32 + 32 */
@@ -420,7 +432,7 @@ span.scope { cursor: default; }
    on the left, the button on the right. */
 .bar {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
-  height: calc(40px + 20px + 16px + var(--lg) * var(--tile-r) + 24px + 48px + 40px);  /* includes the 40px padding */
+  height: calc(40px + 20px + 16px + var(--lg) * (var(--tile-r) + var(--depth)) + 1px + 24px + 48px + 40px);  /* includes the 40px padding */
   padding: 40px 32px; border-radius: 40px; background: none;  /* no white box: it sits on the beige page */
 }
 .act-left { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; max-width: 100%; }
@@ -440,7 +452,7 @@ span.scope { cursor: default; }
 .bar .say b { color: var(--text); font-weight: 500; }
 .bar .say .tile { --w: 18px; vertical-align: -6px; margin: 0 2px; }
 .bar .say.nudge { color: var(--red); white-space: normal; animation: rise .35s var(--spring); }
-.bar .inplay { display: flex; gap: var(--tgap); height: calc(var(--lg) * var(--tile-r)); }
+.bar .inplay { display: flex; gap: var(--tgap); height: calc(var(--lg) * (var(--tile-r) + var(--depth)) + 1px); }   /* the tiles and their sides, so the button below sits a full gap away */
 .inplay-pick { display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 9px; }
 .inplay-pick:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
 .bar .inplay .tile { --w: var(--lg); margin-bottom: 0; }
@@ -448,7 +460,7 @@ span.scope { cursor: default; }
 @media (max-width: 760px) {
   /* one steady height between turns, so the page doesn't jump: room for a two-line prompt, the tile(s) in play
      and a button, plus the 24px padding (the phone's bottom sheet sizes itself separately) */
-  .bar { height: calc(24px + 36px + 10px + var(--lg) * var(--tile-r) + 10px + 40px + 24px); min-height: 0; gap: 10px; }
+  .bar { height: calc(24px + 36px + 10px + var(--lg) * (var(--tile-r) + var(--depth)) + 1px + 10px + 40px + 24px); min-height: 0; gap: 10px; }
   .bar.compact { height: calc(24px + 36px + 10px + var(--lg) * var(--tile-r) + 24px); min-height: 0; }
   .act-left { gap: 10px; }
   .bar .say { white-space: normal; font-size: 13px; line-height: 18px; }
@@ -458,17 +470,17 @@ span.scope { cursor: default; }
 /* your winning hand: its groups side by side with a little space between, the winning tile outlined */
 #hand.won { --lg: min(var(--lg-max, 56px), calc((100cqw - 13 * var(--tgap) - 40px) / 14)); gap: 10px; justify-content: center; }
 .hand.won .won-group { display: inline-flex; gap: var(--tgap); }
-.hand .tile.won-tile, .seat .tile.won-tile { box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .6), var(--sides), 0 calc(var(--w) * (var(--depth) + .04)) calc(var(--w) * .3) rgba(0, 0, 0, .12); }
+.hand .tile.won-tile, .seat .tile.won-tile { box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .6), var(--sides), var(--drop); }
 .hand .tile { --w: var(--lg); cursor: default; transition: transform .25s var(--spring), box-shadow .2s ease; }
 .hand.live .tile { cursor: pointer; }
 @media (hover: hover) { .hand.live .tile:hover { transform: translateY(-6px); } }
-.hand .tile.sel, .hand.live .tile.sel:hover { transform: translateY(-16px); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05), var(--sides), 0 18px 28px rgba(0, 0, 0, .2); }
+.hand .tile.sel, .hand.live .tile.sel:hover { transform: translateY(-16px); box-shadow: inset 0 0 0 1px var(--tm-face-hairline), var(--sides), 0 18px 28px rgba(0, 0, 0, .2); }
 .hand .tile.new { animation: rise .45s var(--spring); }
-.hand .tile.picked { transform: translateY(-16px); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05), var(--sides), 0 18px 28px rgba(0, 0, 0, .2); }
+.hand .tile.picked { transform: translateY(-16px); box-shadow: inset 0 0 0 1px var(--tm-face-hairline), var(--sides), 0 18px 28px rgba(0, 0, 0, .2); }
 /* Autosort off: drag tiles sideways to arrange them */
 .hand.manual .tile { cursor: grab; touch-action: pan-y; }
 .hand.is-dragging .tile { transition: transform .2s var(--ease); }
-.hand .tile.dragging { z-index: 2; cursor: grabbing; transition: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05), var(--sides), 0 18px 28px rgba(0, 0, 0, .22); }
+.hand .tile.dragging { z-index: 2; cursor: grabbing; transition: none; box-shadow: inset 0 0 0 1px var(--tm-face-hairline), var(--sides), 0 18px 28px rgba(0, 0, 0, .22); }
 @keyframes rise { from { transform: translateY(-24px); opacity: 0; } }
 @media (max-width: 600px) {
   /* your hand fits the middle column (between the side players' 16px columns) and stays the largest */
@@ -493,9 +505,9 @@ span.scope { cursor: default; }
 .ct-label { display: none; }  /* the tile is just Guanyin now (Figma 2429:33813); "Coach" stays its name for screen readers */
 .ct-body { position: absolute; inset: 0; animation: ctFloat 3.2s ease-in-out infinite; }
 .ct-face, .ct-edge, .ct-rim { position: absolute; left: 0; width: var(--w); height: calc(var(--w) * 1.5); border-radius: calc(var(--w) * .16); }
-.ct-rim { top: calc(var(--w) * var(--depth)); background: linear-gradient(transparent calc(100% - 1px), var(--edge-green-rim) 0), var(--edge-green); }
-.ct-edge { top: calc(var(--w) * var(--depth) * 2 / 3); background: var(--edge); }
-.ct-face { top: 0; overflow: hidden; background: linear-gradient(#fff, #f3f3f0); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05); }
+.ct-rim { top: calc(var(--w) * var(--depth)); background: linear-gradient(var(--tm-up-1) calc(100% - var(--w) * var(--depth) * 0.95), var(--tm-up-2) calc(100% - var(--w) * var(--depth) * 0.85), var(--tm-up-3) calc(100% - var(--w) * var(--depth) * 0.75), var(--tm-up-4) calc(100% - var(--w) * var(--depth) * 0.65), var(--tm-up-5) calc(100% - var(--w) * var(--depth) * 0.55), var(--tm-up-6) calc(100% - var(--w) * var(--depth) * 0.45), var(--tm-up-7) calc(100% - var(--w) * var(--depth) * 0.35), var(--tm-up-8) calc(100% - var(--w) * var(--depth) * 0.25), var(--tm-up-9) calc(100% - var(--w) * var(--depth) * 0.15), var(--tm-up-10) calc(100% - var(--w) * var(--depth) * 0.05)); }   /* (its strip below the face: the shared style's side, css/tile-materials.css) */
+.ct-edge { display: none; }   /* (the side is one smooth band now: .ct-rim) */
+.ct-face { top: 0; overflow: hidden; background: linear-gradient(var(--tm-face-ivory-1), var(--tm-face-ivory-2)); box-shadow: inset 0 0 0 1px var(--tm-face-hairline); }
 .ct-face svg { display: block; width: 100%; height: 100%; }
 /* the shadow lies on the table in front of the tile (lower on screen, as if nearer you), shifted a little right
    to follow the tile's lean */
@@ -556,6 +568,9 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
 .pane-body h3 { margin: 8px 0 16px; font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -.8px; text-wrap: balance; }
 .pane-body p { margin: 0 0 14px; font-size: 15px; line-height: 23px; color: var(--text); }
 .pane-body p .tile, .pane-body li .tile { vertical-align: -7px; margin: 0 1px; }
+/* drawn flat (no side or shadow) with a fine outline: a tile inside a sentence, so it reads like a word, and the coach panel's small tiles (its green suggestion box keeps them 3D) */
+:is(.pane, .why-list, .bar .say) .tile:not(.compare-card .tile) { margin-bottom: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+.pane .tile.empty:not(.compare-card .tile) { box-shadow: none; }   /* an empty slot keeps just its dotted outline */
 /* the footnote at the end of every coach card (Figma 2467:40844): how far you are from winning, then your hand as
    four sets and a pair in 20px tiles, an empty tile numbered 1, 2, … for each tile still missing */
 .pane-body .pane-foot { display: flex; flex-direction: column; gap: 12px; margin: 20px 0 0; padding: 16px 0 6px; border-top: 1px solid var(--hair); }  /* + the buttons' own 38px = 44px to Got it */
@@ -564,7 +579,7 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
 .fs-tiles { display: flex; gap: 2px; align-items: flex-start; }
 .tile.fs { --w: 20px; }
 /* an empty tile: a plain white face with a fine dotted outline and warm grey sides, numbered in light grey */
-.tile.empty { --edge: #c5c1bb; --edge-green: #c5c1bb; --edge-green-rim: #c5c1bb;
+.tile.empty { --sides: 0 calc(var(--dd) + 1px) 0 #c5c1bb;
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30' preserveAspectRatio='none'%3E%3Crect x='.25' y='.25' width='19.5' height='29.5' rx='3' fill='none' stroke='%23000' stroke-opacity='.4' stroke-width='.5' stroke-dasharray='.71 2'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   display: inline-flex; align-items: center; justify-content: center; font-size: 11px; line-height: 14px; font-weight: 500; color: #c1c1c1; }
 .pane-body .tip { padding: 14px 16px; border-radius: 16px; background: var(--felt); font-size: 14px; line-height: 21px; }
@@ -622,6 +637,7 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
 .summary-score span { font-size: 22px; font-weight: 700; color: var(--text); }
 .fan-list { list-style: none; margin: 0 0 16px; padding: 0; border-top: 1px solid var(--hair); }
 .fan-list li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hair); font-size: 14px; line-height: 20px; }
+.fan-list li:last-child { border-bottom: 0; }   /* rows have lines between them, not after the last one */
 .fan-list li span:last-child { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
 .fan-list li.total { font-weight: 600; }
 .fan-list li small { display: block; font-size: 12px; line-height: 16px; color: var(--muted); }
@@ -631,7 +647,7 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
 .why-list { list-style: none; margin: -6px 0 14px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 23px; color: var(--text); }
 .why-list .tile { vertical-align: -7px; margin: 0 1px; }
 /* "2 more tiles to win" stays on one line; on narrow phones the useful-tiles count wraps instead */
-.hint-list li { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--hair); font-size: 14px; line-height: 20px; }
+.hint-list li { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--hair); font-size: 14px; line-height: 20px; }
 .hint-list li:first-child { border-top: 0; }  /* no line straight under "Your top choices:" */
 .hint-list li span:nth-child(2) { font-weight: 600; white-space: nowrap; }
 .hint-list li span:last-child { color: var(--muted); text-align: right; }
@@ -661,7 +677,7 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
   .pane { min-height: min(var(--sheet-full, 0px), calc(100dvh - 40px - env(safe-area-inset-top))); }
   /* a little tighter on phones, so most cards fit without scrolling */
   .compare-card { gap: 8px; padding: 14px 12px 12px; }
-  .hint-list li { padding: 6px 0; }
+  .hint-list li { padding: 10px 0; }
   .pane-body .pane-foot { margin-top: 16px; }
   .pane-body { display: flex; flex-direction: column; }
   .pane-body > .pane-actions { margin-top: auto; }
@@ -761,7 +777,7 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
   .sheet .act-left { gap: 16px; }
   .sheet .bar .say { font-size: 16px; line-height: 20px; white-space: normal; }
   .sheet .bar .say .say-more { display: block; }
-  .sheet .bar .inplay { height: calc(54px * var(--tile-r)); }
+  .sheet .bar .inplay { height: calc(54px * (var(--tile-r) + var(--depth)) + 1px); }   /* the tiles and their sides, so the button sits a full gap below */
   .sheet .bar .inplay .tile { --w: 54px; }
   /* your hand runs almost edge to edge: 14 tiles across the screen with 8px either side */
   /* discards match your hand's tile size */
@@ -820,34 +836,50 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
 @property --rot { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
 .deal-layer .tile {
   --ux: sin(var(--rot)); --uy: cos(var(--rot));
-  --d0: var(--white-side); --d1: calc(var(--w) * var(--depth)); --d2: calc(var(--w) * var(--depth) + 1px); --d3: calc(var(--w) * (var(--depth) + .04));
+  --d2: calc(var(--dd) + 1px);
   /* elevation (Figma landing 2450:36099, on the whole pile): 0 4 8 at 10%, 0 2 6 at 4% and a 1px hairline at 2%,
      falling from the bottom of the tile's edge so it reads as the shadow of the whole tile */
   --lift: calc(var(--ux) * (var(--d2) + 4px)) calc(var(--uy) * (var(--d2) + 4px)) 8px rgba(0, 0, 0, .10),
     calc(var(--ux) * (var(--d2) + 2px)) calc(var(--uy) * (var(--d2) + 2px)) 6px rgba(0, 0, 0, .04),
     0 0 0 1px rgba(0, 0, 0, .02);
-  background: linear-gradient(calc(180deg - var(--rot)), #ffffff, var(--face));
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05),
-    calc(var(--ux) * var(--d0)) calc(var(--uy) * var(--d0)) 0 var(--edge),
-    calc(var(--ux) * var(--d1)) calc(var(--uy) * var(--d1)) 0 var(--edge-green),
-    calc(var(--ux) * var(--d2)) calc(var(--uy) * var(--d2)) 0 var(--edge-green-rim),
-    calc(var(--ux) * var(--d3)) calc(var(--uy) * var(--d3)) calc(var(--w) * .3) rgba(0, 0, 0, .12),
-    var(--lift);
+  --drop-r: calc(var(--uy) * var(--w) * .03 + var(--ux) * (var(--dd) + var(--w) * .035)) calc(var(--uy) * (var(--dd) + var(--w) * .035) - var(--ux) * var(--w) * .03) 0 0 var(--tm-shadow-near),
+    calc(var(--uy) * var(--w) * .06 + var(--ux) * (var(--dd) + var(--w) * .07)) calc(var(--uy) * (var(--dd) + var(--w) * .07) - var(--ux) * var(--w) * .06) calc(var(--w) * .08) 0 var(--tm-shadow-far);
+  background: linear-gradient(calc(145deg - var(--rot)), rgb(255 255 255 / var(--tm-face-gloss)) 0, rgb(255 255 255 / calc(var(--tm-face-gloss) * .25)) 34%, transparent 35%),
+    linear-gradient(calc(180deg - var(--rot)), var(--tm-face-ivory-1), var(--tm-face-ivory-2));
+  box-shadow: inset 0 0 0 1px var(--tm-face-hairline),
+    calc(var(--ux) * (var(--dd) * 0.1)) calc(var(--uy) * (var(--dd) * 0.1)) 0 var(--tm-up-1),
+    calc(var(--ux) * (var(--dd) * 0.2)) calc(var(--uy) * (var(--dd) * 0.2)) 0 var(--tm-up-2),
+    calc(var(--ux) * (var(--dd) * 0.3)) calc(var(--uy) * (var(--dd) * 0.3)) 0 var(--tm-up-3),
+    calc(var(--ux) * (var(--dd) * 0.4)) calc(var(--uy) * (var(--dd) * 0.4)) 0 var(--tm-up-4),
+    calc(var(--ux) * (var(--dd) * 0.5)) calc(var(--uy) * (var(--dd) * 0.5)) 0 var(--tm-up-5),
+    calc(var(--ux) * (var(--dd) * 0.6)) calc(var(--uy) * (var(--dd) * 0.6)) 0 var(--tm-up-6),
+    calc(var(--ux) * (var(--dd) * 0.7)) calc(var(--uy) * (var(--dd) * 0.7)) 0 var(--tm-up-7),
+    calc(var(--ux) * (var(--dd) * 0.8)) calc(var(--uy) * (var(--dd) * 0.8)) 0 var(--tm-up-8),
+    calc(var(--ux) * (var(--dd) * 0.9)) calc(var(--uy) * (var(--dd) * 0.9)) 0 var(--tm-up-9),
+    calc(var(--ux) * (var(--dd) + 1px)) calc(var(--uy) * (var(--dd) + 1px)) 0 var(--tm-up-10),
+    var(--drop-r), var(--lift);
 }
 .deal-layer .tile.back {
   --hl: max(1px, calc(var(--w) * .033));
-  background: linear-gradient(calc(var(--jade-a) - var(--rot)), #127a5b, #0d6649);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08), inset calc(var(--ux) * var(--hl)) calc(var(--uy) * var(--hl)) 0 rgba(150, 235, 200, .35),
-    inset 0 0 calc(var(--w) * .15) rgba(90, 200, 155, .22),
-    calc(var(--ux) * var(--d1) / 3) calc(var(--uy) * var(--d1) / 3) 0 #0b5a40,
-    calc(var(--ux) * var(--d1)) calc(var(--uy) * var(--d1)) 0 var(--edge),
-    calc(var(--ux) * var(--d2)) calc(var(--uy) * var(--d2)) 0 #c9c9c2,
-    calc(var(--ux) * var(--d3)) calc(var(--uy) * var(--d3)) calc(var(--w) * .3) rgba(0, 0, 0, .12),
-    var(--lift);
+  background: linear-gradient(calc(180deg - var(--rot)), color-mix(in srgb, var(--tm-back-gleam-color) calc(var(--tm-back-gleam-opacity-1) * 100%), transparent) 0,
+      color-mix(in srgb, var(--tm-back-gleam-color) calc(var(--tm-back-gleam-opacity-2) * 100%), transparent) 15%, transparent 42%),
+    linear-gradient(calc(180deg - var(--rot)), var(--tm-back-jade-1), var(--tm-back-jade-2));
+  box-shadow: inset calc(var(--ux) * var(--hl)) calc(var(--uy) * var(--hl)) 0 var(--tm-back-edge-catch),
+    calc(var(--ux) * (var(--dd) * 0.1)) calc(var(--uy) * (var(--dd) * 0.1)) 0 var(--tm-down-1),
+    calc(var(--ux) * (var(--dd) * 0.2)) calc(var(--uy) * (var(--dd) * 0.2)) 0 var(--tm-down-2),
+    calc(var(--ux) * (var(--dd) * 0.3)) calc(var(--uy) * (var(--dd) * 0.3)) 0 var(--tm-down-3),
+    calc(var(--ux) * (var(--dd) * 0.4)) calc(var(--uy) * (var(--dd) * 0.4)) 0 var(--tm-down-4),
+    calc(var(--ux) * (var(--dd) * 0.5)) calc(var(--uy) * (var(--dd) * 0.5)) 0 var(--tm-down-5),
+    calc(var(--ux) * (var(--dd) * 0.6)) calc(var(--uy) * (var(--dd) * 0.6)) 0 var(--tm-down-6),
+    calc(var(--ux) * (var(--dd) * 0.7)) calc(var(--uy) * (var(--dd) * 0.7)) 0 var(--tm-down-7),
+    calc(var(--ux) * (var(--dd) * 0.8)) calc(var(--uy) * (var(--dd) * 0.8)) 0 var(--tm-down-8),
+    calc(var(--ux) * (var(--dd) * 0.9)) calc(var(--uy) * (var(--dd) * 0.9)) 0 var(--tm-down-9),
+    calc(var(--ux) * (var(--dd) + 1px)) calc(var(--uy) * (var(--dd) + 1px)) 0 var(--tm-down-10),
+    var(--drop-r), var(--lift);
 }
 /* a tile seen edge-on mid-flip: its thickness, white face layer then green back layer (reversed when turning face up) */
-.deal-layer .tile.flip-side { background: linear-gradient(to right, #fff 0 8%, var(--edge) 8% 52%, var(--edge-green) 52% 100%); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
-.deal-layer .tile.flip-side.rev { background: linear-gradient(to left, #fff 0 8%, var(--edge) 8% 52%, var(--edge-green) 52% 100%); }
+.deal-layer .tile.flip-side { background: linear-gradient(to right, var(--tm-face-ivory-1) 0 8%, var(--tm-up-1) 8%, var(--tm-up-5) 52%, var(--tm-up-10) 100%); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
+.deal-layer .tile.flip-side.rev { background: linear-gradient(to left, var(--tm-face-ivory-1) 0 8%, var(--tm-up-1) 8%, var(--tm-up-5) 52%, var(--tm-up-10) 100%); }
 body.dealing .fab, body.dealing .coach, body.dealing .bubble, body.dealing .who, body.dealing #bar > *,
 body.dealing .me-plate, body.dealing .sheet-grab, body.dealing .dcount, body.dealing .sheet-div {
   opacity: 0; pointer-events: none; transition: opacity .25s ease;
@@ -926,6 +958,9 @@ html, body { transition: background-color .5s ease; }
      the Coach stays bottom right; all three just inside the side players' tiles.
    - Your hand is pinned to the bottom of the screen; the discards and the white box fill the middle. */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 601px) {
+  /* a hair taller than the whole screen, so a swipe scrolls it and Safari tucks its address bar and tabs away (it only does that
+     when the page is taller than the screen without them); the table then fills the freed space */
+  html { min-height: calc(100lvh + 1px); }
   :root {
     --opp: 22px; --tgap: 2px; --ggap: 8px;
     --edge-l: max(12px, env(safe-area-inset-left)); --edge-r: max(12px, env(safe-area-inset-right));
