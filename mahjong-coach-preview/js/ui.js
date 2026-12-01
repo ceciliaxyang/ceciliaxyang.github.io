@@ -407,7 +407,7 @@ function setSheet(collapsed) {
 }
 
 // a tile's 3D edge as a share of its width, read from --depth in style.css
-const DEPTH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--depth")) || 0.46;
+const DEPTH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--depth")) || 0.35;
 function fitLayout() {
   const bar = $("bar"), hand = $("hand"), center = document.querySelector(".center");
   if (!bar || !hand) return;
