@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-tile-material="stone">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -32,6 +32,8 @@
   // SF Pro is the system font on Apple devices (and on any computer that has it installed); elsewhere, Inter
   if (!/Macintosh|Mac OS X|iPhone|iPad|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("no-sf");
 </script>
+<!-- the tile style, shared with the other Mahjong projects (generated from mahjong-setup/design/tile-materials.json) -->
+<link rel="stylesheet" href="css/tile-materials.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
