@@ -282,6 +282,8 @@ span.scope { cursor: default; }
 }
 .seat-right .tile svg { transform: translate(-50%, -50%) rotate(-90deg); }
 .seat-left .meld, .seat-right .meld, .seat-left .flowers, .seat-right .flowers { flex-direction: column; gap: var(--tgap); padding: 0; }
+/* down a side column each tile lies just past the one above, the same gap as the player opposite; its side tucks under the next tile, so only the last one shows its full thickness */
+.seat-left :is(.backs, .meld, .flowers) > .tile:not(:last-child), .seat-right :is(.backs, .meld, .flowers) > .tile:not(:last-child) { margin-bottom: 0; }
 .meld { display: inline-flex; gap: var(--tgap); }
 .flowers { display: inline-flex; gap: var(--tgap); }
 
