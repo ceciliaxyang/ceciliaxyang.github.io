@@ -958,6 +958,9 @@ html, body { transition: background-color .5s ease; }
      the Coach stays bottom right; all three just inside the side players' tiles.
    - Your hand is pinned to the bottom of the screen; the discards and the white box fill the middle. */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 601px) {
+  /* a hair taller than the whole screen, so a swipe scrolls it and Safari tucks its address bar and tabs away (it only does that
+     when the page is taller than the screen without them); the table then fills the freed space */
+  html { min-height: calc(100lvh + 1px); }
   :root {
     --opp: 22px; --tgap: 2px; --ggap: 8px;
     --edge-l: max(12px, env(safe-area-inset-left)); --edge-r: max(12px, env(safe-area-inset-right));
