@@ -227,12 +227,12 @@ span.scope { cursor: default; }
   box-shadow: inset 0 max(1px, calc(var(--w) * .033)) 0 var(--tm-back-edge-catch), var(--sides), var(--drop);
 }
 .tile.face-down svg { visibility: hidden; }
-/* on a white surface (the phone's bottom panel, the coach panel, pop-up cards) a tile's white top would melt into it: a fine outline and a soft
+/* on a white surface (the phone's bottom panel, pop-up cards; the coach panel's tiles are flat) a tile's white top would melt into it: a fine outline and a soft
    shadow on every side keep its edge, while tiles on the beige table keep the shared stone look exactly */
-:is(.sheet, .pane, .modal-card) .tile {
-  --tm-face-hairline: rgba(0, 0, 0, .08);
+:is(.sheet, .modal-card) .tile {
+  --tm-face-hairline: rgba(0, 0, 0, .05);
   --drop: calc(var(--w) * .03) calc(var(--dd) + var(--w) * .035) 0 0 var(--tm-shadow-near),
-    calc(var(--w) * .06) calc(var(--dd) + var(--w) * .07) calc(var(--w) * .08) 0 var(--tm-shadow-far), 0 0 6px rgba(0, 0, 0, .06);
+    calc(var(--w) * .06) calc(var(--dd) + var(--w) * .07) calc(var(--w) * .08) 0 var(--tm-shadow-far), 0 0 8px rgba(0, 0, 0, .07);
 }
 
 /* Table: the side players' columns on the left and right; the middle column holds the player opposite,
@@ -568,8 +568,9 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
 .pane-body h3 { margin: 8px 0 16px; font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -.8px; text-wrap: balance; }
 .pane-body p { margin: 0 0 14px; font-size: 15px; line-height: 23px; color: var(--text); }
 .pane-body p .tile, .pane-body li .tile { vertical-align: -7px; margin: 0 1px; }
-/* a tile inside a sentence is drawn flat (no side or shadow), with a fine outline, so it reads like a word */
-:is(.pane-body p, .pane-body li:not(.hint-list li), .why-list, .bar .say) .tile { margin-bottom: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
+/* drawn flat (no side or shadow) with a fine outline: a tile inside a sentence, so it reads like a word, and every tile in the coach panel */
+:is(.pane, .why-list, .bar .say) .tile { margin-bottom: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
+.pane .tile.empty { box-shadow: none; }   /* an empty slot keeps just its dotted outline */
 /* the footnote at the end of every coach card (Figma 2467:40844): how far you are from winning, then your hand as
    four sets and a pair in 20px tiles, an empty tile numbered 1, 2, … for each tile still missing */
 .pane-body .pane-foot { display: flex; flex-direction: column; gap: 12px; margin: 20px 0 0; padding: 16px 0 6px; border-top: 1px solid var(--hair); }  /* + the buttons' own 38px = 44px to Got it */
@@ -648,7 +649,6 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
 /* "2 more tiles to win" stays on one line; on narrow phones the useful-tiles count wraps instead */
 .hint-list li { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--hair); font-size: 14px; line-height: 20px; }
 .hint-list li:first-child { border-top: 0; }  /* no line straight under "Your top choices:" */
-.hint-list li .tile { margin: 0 0 calc(var(--dd) + 1px); }   /* its side counts in the row, so the space above the tile matches the space below its side */
 .hint-list li span:nth-child(2) { font-weight: 600; white-space: nowrap; }
 .hint-list li span:last-child { color: var(--muted); text-align: right; }
 .notes { list-style: none; margin: 8px 0 0; padding: 0; }
