@@ -341,7 +341,7 @@ span.scope { cursor: default; }
   .felt { gap: 32px; margin-top: calc(-16px - var(--opp) * var(--depth) - 1px); }
   /* the prompt: 24px above, 28px from the words to the tile in play, 36px to the button, 32px below */
   body .bar { border-radius: 0; gap: 36px; padding: 24px 32px 32px;
-    height: calc(24px + 20px + 28px + var(--lg) * var(--tile-r) + 36px + 48px + 32px); }
+    height: calc(24px + 20px + 28px + var(--lg) * (var(--tile-r) + var(--depth)) + 1px + 36px + 48px + 32px); }
   body .bar:not(.compact) .act-left { gap: 28px; }
   body .center > .me { margin-top: -14px; }  /* 32px under the line */
   /* no line (Figma 2429:33813): 96px from the button to your tiles, 32 + 32 + 32 */
@@ -432,7 +432,7 @@ span.scope { cursor: default; }
    on the left, the button on the right. */
 .bar {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
-  height: calc(40px + 20px + 16px + var(--lg) * var(--tile-r) + 24px + 48px + 40px);  /* includes the 40px padding */
+  height: calc(40px + 20px + 16px + var(--lg) * (var(--tile-r) + var(--depth)) + 1px + 24px + 48px + 40px);  /* includes the 40px padding */
   padding: 40px 32px; border-radius: 40px; background: none;  /* no white box: it sits on the beige page */
 }
 .act-left { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; max-width: 100%; }
@@ -452,7 +452,7 @@ span.scope { cursor: default; }
 .bar .say b { color: var(--text); font-weight: 500; }
 .bar .say .tile { --w: 18px; vertical-align: -6px; margin: 0 2px; }
 .bar .say.nudge { color: var(--red); white-space: normal; animation: rise .35s var(--spring); }
-.bar .inplay { display: flex; gap: var(--tgap); height: calc(var(--lg) * var(--tile-r)); }
+.bar .inplay { display: flex; gap: var(--tgap); height: calc(var(--lg) * (var(--tile-r) + var(--depth)) + 1px); }   /* the tiles and their sides, so the button below sits a full gap away */
 .inplay-pick { display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 9px; }
 .inplay-pick:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
 .bar .inplay .tile { --w: var(--lg); margin-bottom: 0; }
@@ -460,7 +460,7 @@ span.scope { cursor: default; }
 @media (max-width: 760px) {
   /* one steady height between turns, so the page doesn't jump: room for a two-line prompt, the tile(s) in play
      and a button, plus the 24px padding (the phone's bottom sheet sizes itself separately) */
-  .bar { height: calc(24px + 36px + 10px + var(--lg) * var(--tile-r) + 10px + 40px + 24px); min-height: 0; gap: 10px; }
+  .bar { height: calc(24px + 36px + 10px + var(--lg) * (var(--tile-r) + var(--depth)) + 1px + 10px + 40px + 24px); min-height: 0; gap: 10px; }
   .bar.compact { height: calc(24px + 36px + 10px + var(--lg) * var(--tile-r) + 24px); min-height: 0; }
   .act-left { gap: 10px; }
   .bar .say { white-space: normal; font-size: 13px; line-height: 18px; }
