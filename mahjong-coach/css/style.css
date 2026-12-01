@@ -232,8 +232,7 @@ span.scope { cursor: default; }
    the white box (discards + the latest move) and you. All three opponent labels sit along the top. */
 .table {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 64px; align-items: start;  /* at most 64px either side of the white box */
-  --top-w: var(--opp);
-  --side-w: calc(var(--opp) * 1.24 / (1 + var(--depth)));   /* the side columns stand as tall as they did with the thinner .24 tiles, so they stay clear of the buttons below */
+  --top-w: var(--opp); --side-w: var(--opp);   /* every opponent's tiles the same size (the side columns may run behind the round buttons below: fine, they float) */
 }
 .seat { display: flex; flex-direction: column; align-items: center; gap: 24px; min-width: 0; }
 .seat-top { --seat-w: var(--top-w); }
