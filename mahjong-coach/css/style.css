@@ -30,7 +30,7 @@
      --opp  every opponent's tiles, all three seats alike */
   --tgap: 3px;   /* between tiles, everywhere (2px on phones) */
   --ggap: 12px;  /* between groups of tiles: called sets, flowers, rows of discards (8px on phones) */
-  --depth: .46;  /* a tile's 3D edge, as a share of its width (+ a 1px rim): Mahjong Setup's thickness (4.6 on a 10-wide tile, js/table.js T); was .24, then .13 before that */
+  --depth: .35;  /* a tile's 3D edge, as a share of its width (+ a 1px rim): between Coach's earlier .24 and Mahjong Setup's .46 (4.6 on a 10-wide tile, js/table.js T) */
   --tile-r: 1.5;  /* tile height ÷ width: 2:3, closer to a real tile standing up (was 1.333, then 1.42) */
   --lg: clamp(22px, calc((100vw - 56px) / 15), 54px);
   --mid: calc(var(--lg) * .8);
@@ -283,7 +283,7 @@ span.scope { cursor: default; }
 .seat-right .tile svg { transform: translate(-50%, -50%) rotate(-90deg); }
 .seat-left .meld, .seat-right .meld, .seat-left .flowers, .seat-right .flowers { flex-direction: column; gap: var(--tgap); padding: 0; }
 /* down a side column the tiles sit closer than their full thickness allows: each but the last shows a shorter slice of its side (rounded like the face), then a sliver of table before the next */
-.seat-left :is(.backs, .meld, .flowers) > .tile:not(:last-child), .seat-right :is(.backs, .meld, .flowers) > .tile:not(:last-child) { --dd: calc(var(--w) * var(--depth) * var(--side-slice, .4)); }
+.seat-left :is(.backs, .meld, .flowers) > .tile:not(:last-child), .seat-right :is(.backs, .meld, .flowers) > .tile:not(:last-child) { --dd: calc(var(--w) * var(--depth) * var(--side-slice, .5)); }
 .meld { display: inline-flex; gap: var(--tgap); }
 .flowers { display: inline-flex; gap: var(--tgap); }
 
