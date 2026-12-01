@@ -629,6 +629,7 @@ body.hand-over:not(.has-summary) .coach { opacity: 0; visibility: hidden; pointe
 .summary-score span { font-size: 22px; font-weight: 700; color: var(--text); }
 .fan-list { list-style: none; margin: 0 0 16px; padding: 0; border-top: 1px solid var(--hair); }
 .fan-list li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hair); font-size: 14px; line-height: 20px; }
+.fan-list li:last-child { border-bottom: 0; }   /* rows have lines between them, not after the last one */
 .fan-list li span:last-child { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
 .fan-list li.total { font-weight: 600; }
 .fan-list li small { display: block; font-size: 12px; line-height: 16px; color: var(--muted); }
