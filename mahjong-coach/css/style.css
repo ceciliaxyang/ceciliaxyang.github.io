@@ -1038,3 +1038,8 @@ html, body { transition: background-color .5s ease; }
   /* the coach's card uses the full height of the screen, just left of the Coach */
   .pane { top: calc(10px + env(safe-area-inset-top)); bottom: calc(10px + env(safe-area-inset-bottom)); right: calc(var(--edge-r) + 72px); max-height: none; }
 }
+
+/* Phones: once the bottom sheet has slid fully away (the landing page, and the moment before a deal), hide it.
+   Otherwise iPhone Safari shows its white through the see-through toolbar at the bottom of the screen. It slides
+   away first, then hides; it shows again the moment it starts sliding back up. */
+.sheet.away { visibility: hidden; transition: transform .35s var(--ease), visibility 0s .35s; }
