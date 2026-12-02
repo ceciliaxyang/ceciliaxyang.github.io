@@ -4,8 +4,23 @@
     {
       "name": "portfolio-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "mahjong-coach",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "3110",
+        "--directory",
+        "/Users/cecilia/Desktop/mahjong-coach"
+      ],
+      "port": 3110
     }
   ]
 }
