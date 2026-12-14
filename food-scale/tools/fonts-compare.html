@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Sort: small name fonts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500;700&family=Lexend+Exa:wght@300;400&family=Lexend:wght@400&family=Readex+Pro:wght@300;400&family=Sora:wght@400&family=Outfit:wght@400&display=swap">
+<style>
+  body { margin: 0; padding: 20px 14px 40px; font: 15px -apple-system, system-ui, sans-serif; background: #fbf4e6; color: #111; }
+  h1 { font: 700 22px "Unbounded", sans-serif; margin: 0 0 4px; letter-spacing: -.5px; } .lead { margin: 0 0 18px; color: #555; }
+  .opt { background: #fff; border-radius: 22px; padding: 14px 16px 16px; margin: 0 auto 14px; max-width: 560px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .head b { font-size: 16px; } .head span { font-size: 13px; color: #777; }
+  .row { display: flex; gap: 4px; align-items: flex-start; margin-top: 8px; }
+  .row i { flex: none; width: 34px; font: 11px -apple-system, sans-serif; color: #999; font-style: normal; padding-top: 2px; }
+  .names { display: flex; flex-wrap: wrap; gap: 6px 4px; flex: 1; }
+  .names span { width: 64px; text-align: center; line-height: 1.05; letter-spacing: -0.2px; text-wrap: balance; }
+</style></head><body>
+<h1>Small food name fonts</h1>
+<p class="lead">Each one at the real wheel sizes (10, 11 and 12px). All in lighter weights except A. Which reads best and still feels like Unbounded?</p>
+<div id="list"></div>
+<script>
+const FONTS = [
+  ['Unbounded', 500, 'A · Unbounded Medium', 'what it is now'],
+  ['Unbounded', 400, 'B · Unbounded Regular', 'same font, lighter'],
+  ['Unbounded', 300, 'C · Unbounded Light', 'same font, lightest'],
+  ['Lexend Exa', 400, 'D · Lexend Exa Regular', 'wide like Unbounded, made for easy reading'],
+  ['Lexend Exa', 300, 'E · Lexend Exa Light', 'same, lighter'],
+  ['Readex Pro', 400, 'F · Readex Pro Regular', 'rounder, very clear'],
+  ['Readex Pro', 300, 'G · Readex Pro Light', 'same, lighter'],
+  ['Lexend', 400, 'H · Lexend Regular', 'like D, a bit narrower'],
+  ['Sora', 400, 'I · Sora Regular', 'geometric, a little techy'],
+  ['Outfit', 400, 'J · Outfit Regular', 'soft and friendly, narrower'],
+];
+const NAMES = ['Roast chicken', 'Sports drink', 'Cherries', 'Mozzarella sticks', 'Scallion pancake', 'Bubble tea'];
+const list = document.getElementById('list');
+for (const [fam, w, label, note] of FONTS) {
+  const d = document.createElement('div'); d.className = 'opt';
+  d.innerHTML = `<div class="head"><b>${label}</b><span>${note}</span></div>` + [10, 11, 12].map(px =>
+    `<div class="row"><i>${px}px</i><div class="names">${NAMES.map(n => `<span style="font:${w} ${px}px '${fam}',sans-serif">${n}</span>`).join('')}</div></div>`).join('');
+  list.appendChild(d);
+}
+</script>
+</body></html>

@@ -1,0 +1,17 @@
+/* Unbounded (SIL Open Font License, Google Fonts), Latin only, one variable file for every weight (food names use 400).
+   The app loads this instead of Google Fonts so it starts at once and works offline. */
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: block;
+  src: url(unbounded-latin.woff2) format("woff2");
+}
+/* Lexend (SIL Open Font License, Google Fonts), Latin only, weights 400–700: all the text (Unbounded is for headlines). */
+@font-face {
+  font-family: "Lexend";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: block;
+  src: url(lexend-latin.woff2) format("woff2");
+}

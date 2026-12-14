@@ -1,0 +1,11 @@
+{
+  "appId": "com.ceciliayang.foodchart",
+  "appName": "Food Sort",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true,
+    "backgroundColor": "#fbf4e6"
+  },
+  "backgroundColor": "#fbf4e6"
+}

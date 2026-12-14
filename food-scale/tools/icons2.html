@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New app icons</title>
+<style>
+@font-face { font-family: Unbounded; src: url(../fonts/unbounded-latin.woff2) format('woff2'); font-weight: 200 900; }
+body{margin:0;background:#f3efe6;font:15px -apple-system,system-ui,sans-serif;padding:24px;color:#222}
+h1{font:700 22px Unbounded,system-ui;margin:0 0 4px}
+p.sub{margin:0 0 24px;color:#666}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card b{display:block;font:700 15px Unbounded,system-ui;margin-bottom:2px}
+.card small{display:block;color:#777;margin-bottom:14px;min-height:36px}
+.sizes{display:flex;align-items:end;gap:16px}
+canvas{border-radius:22.5%;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.big{width:180px;height:180px}.mid{width:60px;height:60px}.small{width:29px;height:29px}
+.phones{display:flex;flex-wrap:wrap;gap:20px}.phone{margin-top:14px;background:linear-gradient(160deg,#7fa7d9,#c99bd6);border-radius:36px;padding:28px 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 14px;max-width:420px}
+.phone:last-child div{color:#333;text-shadow:none}.phone div{text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.phone canvas{width:64px;height:64px;display:block;margin:0 auto 6px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.phone .other{width:64px;height:64px;border-radius:22.5%;margin:0 auto 6px;background:rgba(255,255,255,.35)}
+</style>
+</head>
+<body>
+<h1>Food Sort · new icon ideas</h1>
+<p class="sub">Each one big, at home-screen size and at Settings size. The phones at the bottom show them on dark, bright and light wallpapers.</p>
+<div class="grid" id="grid"></div>
+<h1 style="margin-top:34px">On different wallpapers</h1><div class="phones"><div class="phone" id="phone" style="background:linear-gradient(160deg,#1d1b2e,#45365e)"></div><div class="phone" style="background:linear-gradient(160deg,#ff9a76,#ff6fa5 55%,#7b6cff)"></div><div class="phone" style="background:linear-gradient(160deg,#eef2f6,#fdfcf9)"></div></div>
+<script>
+// Draws app-icon ideas (1024 × 1024) from the game's own stickers, colours and font.
+// ?save=<key> posts that one to stickers/zz-icon.webp through serve.py.
+const C = { cream: '#fbf4e6', c: ['#ffc4c0', '#ffd6b0', '#ffe99a', '#d9f0a8', '#b4e6a6'], ink: ['#9a1f17', '#8a4300', '#6e5600', '#4a6400', '#1f6114'] };
+const cache = {};
+const trim = img => {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data; let l = c.width, t = c.height, r = 0, b = 0;
+  for (let y = 0; y < c.height; y++) for (let X = 0; X < c.width; X++) if (d[(y * c.width + X) * 4 + 3] > 20) { if (X < l) l = X; if (X > r) r = X; if (y < t) t = y; if (y > b) b = y; }
+  const o = document.createElement('canvas'); o.width = r - l + 1; o.height = b - t + 1;
+  o.getContext('2d').drawImage(c, l, t, o.width, o.height, 0, 0, o.width, o.height); return o;
+};
+const load = id => cache[id] ||= new Promise(r => { const i = new Image(); i.onload = () => r(trim(i)); i.src = `../stickers/${id}.webp`; });
+async function sticker(x, id, cx, cy, s, deg = 0, shadow = true) {
+  const img = await load(id); x.save(); x.translate(cx, cy); x.rotate(deg * Math.PI / 180);
+  if (shadow) { x.shadowColor = 'rgba(80,50,10,.2)'; x.shadowBlur = 26; x.shadowOffsetY = 12; }
+  const k = s / Math.max(img.width, img.height), w = img.width * k, h = img.height * k;
+  x.drawImage(img, -w / 2, -h / 2, w, h); x.restore();
+}
+function circle(x, cx, cy, r, fill) { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = fill; x.fill(); }
+function num(x, n, cx, cy, size, color) { x.fillStyle = color; x.font = `700 ${size}px Unbounded`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, cx, cy + size * .04); }
+function rrect(x, X, Y, w, h, r) { x.beginPath(); x.roundRect(X, Y, w, h, r); }
+
+// Brighter versions of the five column colours, so they still read at icon size
+const BOLD = ['#ff8a80', '#ffb36b', '#ffd84d', '#b5dd5c', '#6cc95a'];
+async function scale(x, { cols = C.c, H = 92, W = 680, Y = 790, gap = 0, pointer = 'tri', berry = 560, berryY = 420, bg = C.cream, food = 'strawberries', turn = -6, paint, gloss, rays }) {
+  x.fillStyle = bg; x.fillRect(0, 0, 1024, 1024);
+  if (paint) paint(x);
+  if (rays) { x.save(); x.translate(512, berryY); x.fillStyle = rays; for (let i = 0; i < 16; i++) { x.rotate(Math.PI / 8); x.beginPath(); x.moveTo(0, 0); x.lineTo(-60, -900); x.lineTo(60, -900); x.fill(); } x.restore(); }
+  const L = (1024 - W) / 2, seg = (W - gap * 4) / 5;
+  if (gloss) { x.save(); x.shadowColor = 'rgba(90,60,20,.24)'; x.shadowBlur = 26; x.shadowOffsetY = 10; rrect(x, L, Y, W, H, H / 2); x.fillStyle = cols[2]; x.fill(); x.restore(); }
+  if (gap) for (let i = 0; i < 5; i++) { rrect(x, L + i * (seg + gap), Y, seg, H, H * .35); x.fillStyle = cols[i]; x.fill(); }
+  else { x.save(); rrect(x, L, Y, W, H, H / 2); x.clip(); for (let i = 0; i < 5; i++) { x.fillStyle = cols[i]; x.fillRect(L + i * seg, Y, seg + 1, H); } x.restore(); }
+  if (gloss) { // a soft shine on the top half of the bar, and a gentle shadow under it
+    x.save(); rrect(x, L, Y, W, H, H / 2); x.clip();
+    const g = x.createLinearGradient(0, Y, 0, Y + H); g.addColorStop(0, 'rgba(255,255,255,.38)'); g.addColorStop(.48, 'rgba(255,255,255,.06)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.06)');
+    x.fillStyle = g; x.fillRect(L, Y, W, H); x.restore();
+  }
+  const px = L + 4 * (seg + gap) + seg / 2;
+  if (pointer === 'tri') { const t = H * .5; x.fillStyle = '#2f5d1f'; x.beginPath(); x.moveTo(px - t * .8, Y - t * .55); x.lineTo(px + t * .8, Y - t * .55); x.lineTo(px, Y + t * .25); x.fill(); }
+  if (pointer === 'small') { // smaller caret with softened corners
+    const t = H * .3; x.fillStyle = '#2f5d1f'; x.lineJoin = 'round'; x.lineWidth = t * .35; x.strokeStyle = '#2f5d1f';
+    x.beginPath(); x.moveTo(px - t * .75, Y - t * 1.25); x.lineTo(px + t * .75, Y - t * 1.25); x.lineTo(px, Y - t * .35); x.closePath(); x.fill(); x.stroke(); }
+  if (pointer === 'dot') { circle(x, px, Y - H * .42, H * .15, '#2f5d1f'); }
+  if (pointer === 'knob') { x.save(); x.shadowColor = 'rgba(40,60,20,.3)'; x.shadowBlur = H * .25; x.shadowOffsetY = H * .06; circle(x, px, Y + H / 2, H * .62, '#fff'); x.restore(); circle(x, px, Y + H / 2, H * .36, cols[4]); }
+  if (pointer === 'line') { x.fillStyle = '#2f5d1f'; rrect(x, px - H * .06, Y - H * .3, H * .12, H * 1.6, H * .06); x.fill(); }
+  if (pointer === 'ring') { x.lineWidth = H * .16; x.strokeStyle = '#fff'; rrect(x, L + 4 * (seg + gap) - H * .12, Y - H * .12, seg + H * .24, H * 1.24, H * .45); x.stroke(); }
+  await sticker(x, food, 512, berryY, berry, turn);
+}
+const glow = (inner, outer) => x => { const g = x.createRadialGradient(512, 360, 40, 512, 460, 720); g.addColorStop(0, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); };
+const fade = (top, bottom) => x => { const g = x.createLinearGradient(0, 0, 0, 1024); g.addColorStop(0, top); g.addColorStop(1, bottom); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); };
+const BASE = { cols: BOLD, H: 180, W: 820, Y: 740, pointer: 'small', berry: 600, berryY: 355 };
+// Glass: a see-through white panel with a bright rim on top, a soft shadow, and a shine across its upper part
+function glass(x, X, Y, w, h, r, { tint = 'rgba(255,255,255,.34)', shadow = true } = {}) {
+  if (shadow) { x.save(); x.shadowColor = 'rgba(40,30,60,.22)'; x.shadowBlur = 50; x.shadowOffsetY = 22; rrect(x, X, Y, w, h, r); x.fillStyle = 'rgba(255,255,255,.01)'; x.fill(); x.restore(); }
+  x.save(); rrect(x, X, Y, w, h, r); x.clip();
+  x.fillStyle = tint; x.fillRect(X, Y, w, h);
+  const g = x.createLinearGradient(X, Y, X + w * .4, Y + h); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.45, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(X, Y, w, h); x.restore();
+  const e = x.createLinearGradient(0, Y, 0, Y + h); e.addColorStop(0, 'rgba(255,255,255,.95)'); e.addColorStop(.5, 'rgba(255,255,255,.25)'); e.addColorStop(1, 'rgba(255,255,255,.6)');
+  x.lineWidth = 6; x.strokeStyle = e; rrect(x, X + 3, Y + 3, w - 6, h - 6, r - 3); x.stroke();
+}
+// A glass tube bar: the five colours seen through glass, with a bright streak along the top
+function glassBar(x, { L = 102, Y = 740, W = 820, H = 180, caret = '#2f5d1f' } = {}) {
+  const seg = W / 5;
+  x.save(); x.shadowColor = 'rgba(40,30,60,.25)'; x.shadowBlur = 30; x.shadowOffsetY = 12; rrect(x, L, Y, W, H, H / 2); x.fillStyle = BOLD[2]; x.fill(); x.restore();
+  x.save(); rrect(x, L, Y, W, H, H / 2); x.clip();
+  const c = x.createLinearGradient(L, 0, L + W, 0); BOLD.forEach((col, i) => c.addColorStop(i / 4, col));
+  x.fillStyle = c; x.fillRect(L, Y, W, H);
+  const v = x.createLinearGradient(0, Y, 0, Y + H); v.addColorStop(0, 'rgba(255,255,255,.28)'); v.addColorStop(.45, 'rgba(255,255,255,0)'); v.addColorStop(.85, 'rgba(0,0,0,.04)'); v.addColorStop(1, 'rgba(255,255,255,.3)');
+  x.fillStyle = v; x.fillRect(L, Y, W, H);
+  rrect(x, L + H * .45, Y + H * .13, W - H * .9, H * .1, H * .05); x.fillStyle = 'rgba(255,255,255,.55)'; x.fill();
+  x.restore();
+  x.lineWidth = 5; x.strokeStyle = 'rgba(255,255,255,.7)'; rrect(x, L + 2.5, Y + 2.5, W - 5, H - 5, H / 2 - 2.5); x.stroke();
+  const px = L + 4.5 * seg, t = H * .3; x.fillStyle = caret; x.lineJoin = 'round'; x.lineWidth = t * .35; x.strokeStyle = caret;
+  x.beginPath(); x.moveTo(px - t * .75, Y - t * 1.25); x.lineTo(px + t * .75, Y - t * 1.25); x.lineTo(px, Y - t * .35); x.closePath(); x.fill(); x.stroke();
+}
+const lin = (stops, x0 = 0, y0 = 0, x1 = 1024, y1 = 1024) => x => { const g = x.createLinearGradient(x0, y0, x1, y1); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); };
+const blobs = (base, spots) => x => { x.fillStyle = base; x.fillRect(0, 0, 1024, 1024); for (const [cx, cy, r, col] of spots) { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); } };
+const OPTIONS = {
+  b0: ['Cream', 'Solid', async x => { (x => { x.fillStyle = '#fbf4e6'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b1: ['White', 'Solid', async x => { (x => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b2: ['Butter', 'Solid', async x => { (x => { x.fillStyle = '#fff0b8'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b3: ['Mint', 'Solid', async x => { (x => { x.fillStyle = '#d8f3cc'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b4: ['Sky', 'Solid', async x => { (x => { x.fillStyle = '#d3eaff'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b5: ['Lavender', 'Solid', async x => { (x => { x.fillStyle = '#e6e0ff'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b6: ['Peach', 'Solid', async x => { (x => { x.fillStyle = '#ffdcc6'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b7: ['Forest', 'Solid', async x => { (x => { x.fillStyle = '#2f6b3a'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x, { caret: '#ffffff' }); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b8: ['Navy', 'Solid', async x => { (x => { x.fillStyle = '#223a66'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x, { caret: '#ffffff' }); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b9: ['Butter → peach', 'Gradient', async x => { (lin(['#fff4c8', '#ffc9a0'], 0, 0, 300, 1024))(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b10: ['Mint → sky', 'Gradient', async x => { (lin(['#e3f8d8', '#bcdcff'], 0, 0, 300, 1024))(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b11: ['Lavender → sky', 'Gradient', async x => { (lin(['#efe6ff', '#c6e2ff'], 0, 0, 300, 1024))(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b12: ['Peach → pink', 'Gradient', async x => { (lin(['#ffe3c8', '#ffb3c6'], 0, 0, 300, 1024))(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b13: ['Lime → teal', 'Gradient', async x => { (lin(['#e8f7b8', '#9fe0cf'], 0, 0, 300, 1024))(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b14: ['Coral → sun', 'Gradient', async x => { (lin(['#ffb199', '#ffe08a'], 0, 0, 300, 1024))(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  b15: ['Night', 'Gradient', async x => { (lin(['#2c3e78', '#6a4c9c'], 0, 0, 300, 1024))(x); glassBar(x, { caret: '#ffffff' }); await sticker(x, 'strawberries', 512, 355, 600, -6); }]
+};
+
+(async () => {
+  await document.fonts.load('700 80px Unbounded');
+  const grid = document.getElementById('grid');
+  const save = new URLSearchParams(location.search).get('save');
+  const made = {};
+  for (const [key, [name, note, draw]] of Object.entries(OPTIONS)) {
+    const c = document.createElement('canvas'); c.width = c.height = 1024; await draw(c.getContext('2d')); made[key] = c;
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `<b>${name}</b><small>${note}</small><div class="sizes"></div>`;
+    for (const cls of ['big', 'mid', 'small']) { const k = document.createElement('canvas'); k.width = k.height = 512; k.className = cls; k.getContext('2d').drawImage(c, 0, 0, 512, 512); card.querySelector('.sizes').appendChild(k); }
+    grid.appendChild(card);
+    if (save === key) c.toBlob(b => fetch('/save/zz-icon.webp', { method: 'POST', body: b }).then(() => document.title = 'saved'), 'image/webp', 1);
+  }
+  const keys = Object.keys(made);
+  for (const ph of document.querySelectorAll('.phone')) for (const k of keys) {
+    const d = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 256;
+    c.getContext('2d').drawImage(made[k], 0, 0, 256, 256); d.appendChild(c); d.append(OPTIONS[k][0]); ph.appendChild(d);
+  }
+})();
+</script>
+</body>
+</html>

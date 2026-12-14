@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picture credits · Food Sort</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  body { font: 16px/1.5 "Lexend", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #222; background: #fff; max-width: 640px; margin: 0 auto; padding: 64px 24px 48px; }
+  h1 { font-family: "Unbounded", -apple-system, system-ui, sans-serif; font-size: 40px; line-height: 40px; font-weight: 500; letter-spacing: -1.2px; color: #000; margin: 24px 0 12px; }
+  p { color: #6a6a6a; }
+  a { color: inherit; }
+  ul { padding: 0; list-style: none; }
+  li { display: flex; align-items: center; gap: 12px; padding: 4px 0; overflow-wrap: anywhere; }
+  li img { width: 44px; height: 44px; flex: none; }
+</style>
+</head>
+<body>
+<a href="./">Back to the chart</a>
+<h1>Picture credits</h1>
+<p>The food stickers are cut out from photos on Wikimedia Commons and Unsplash. Each link goes to the original photo and its author.</p>
+<ul id="list"></ul>
+<script src="js/foods.js"></script>
+<script>
+fetch('stickers/credits.json').then(r => r.json()).then(credits => {
+  const list = document.getElementById('list');
+  window.FOODS.forEach(f => {
+    const c = credits[f.id]; if (!c) return;
+    const li = document.createElement('li');
+    const img = document.createElement('img'); img.src = `stickers/${f.id}.webp`; img.alt = '';
+    const a = document.createElement('a'); a.href = c.page; a.textContent = `${f.name}${f.type ? ' (' + f.type + ')' : ''}`;
+    li.append(img, a); list.appendChild(li);
+  });
+});
+</script>
+</body>
+</html>

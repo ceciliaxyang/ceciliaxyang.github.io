@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Sort: toast colour options</title>
+<style>
+  body { margin: 0; padding: 16px; font: 14px -apple-system, system-ui, sans-serif; background: #fff; color: #222; }
+  .grid { display: grid; grid-template-columns: repeat(3, auto); gap: 18px 22px; justify-content: center; }
+  figure { margin: 0; text-align: center; }
+  .crop { width: 312px; height: 112px; border-radius: 18px; overflow: hidden; position: relative; border: 1px solid #ddd; }
+  .crop iframe { width: 390px; height: 844px; border: 0; transform: scale(.8); transform-origin: 0 0; position: absolute; left: 0; top: 0; pointer-events: none; }
+  figcaption { margin-top: 6px; font-weight: 600; } figcaption span { display: block; font-weight: 400; color: #777; font-size: 12px; }
+  @media (max-width: 1050px) { .grid { grid-template-columns: repeat(2, auto); } }
+  @media (max-width: 680px) { .grid { grid-template-columns: auto; } }
+</style></head><body>
+<div class="grid" id="grid"></div>
+<script>
+const OPTS = [['frost', 'A · Now', 'white frosted glass'], ['w-cream', 'B · Cream frosted', 'a hint of cream, still see-through'],
+  ['w-butter', 'C · Butter frosted', 'soft yellow, see-through'], ['w-peach', 'D · Peach frosted', 'soft peach, see-through'],
+  ['warm', 'E · Warm frosted', 'cream with brown text'], ['w-solid', 'F · Solid cream', 'not see-through, matches the page']];
+const g = document.getElementById('grid');
+for (const [m, name, note] of OPTS) {
+  const f = document.createElement('figure');
+  f.innerHTML = `<div class="crop"><iframe src="index.html?bg=cream&mat=${m}&show=toast"></iframe></div><figcaption>${name}<span>${note}</span></figcaption>`;
+  g.appendChild(f);
+}
+</script></body></html>

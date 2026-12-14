@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Sticker lab</title>
+<!-- Makes the stickers: finds each food's photo on Wikipedia, cuts out the food, adds the white
+     sticker edge, and saves it to stickers/<id>.webp (needs tools/serve.py running).
+     sticker-lab.html            → every food that has no sticker yet
+     sticker-lab.html?only=a,b   → just those foods (again)
+     sticker-lab.html?show       → only show what's saved -->
+<style>
+  body { font: 13px system-ui; background: #7fc8f8; margin: 12px; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, 110px); gap: 6px; }
+  figure { margin: 0; text-align: center; background: #ffffff33; border-radius: 8px; padding: 4px; }
+  figure img { width: 100px; height: 100px; object-fit: contain; display: block; margin: auto; }
+  figcaption { font-size: 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bad { background: #ff8a8a; }
+</style>
+<div id="status">Starting…</div>
+<div id="grid"></div>
+<script src="../js/foods.js"></script>
+<script src="../js/photo-picks.js"></script>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const only = q.get('only') ? q.get('only').split(',') : null;
+const showOnly = q.has('show');
+const status = document.getElementById('status');
+const grid = document.getElementById('grid');
+const SIZE = 256, EDGE = 9, PAD = EDGE + 3;
+const picks = window.PHOTO_PICKS || {};
+window.labDone = false; window.labErrors = [];
+
+function cell(food, src, bad) {
+  let f = document.getElementById('c-' + food.id);
+  if (!f) { f = document.createElement('figure'); f.id = 'c-' + food.id; grid.appendChild(f); }
+  f.className = bad ? 'bad' : '';
+  f.innerHTML = (src ? `<img src="${src}">` : '<div style="height:100px"></div>') + `<figcaption>${food.id}</figcaption>`;
+}
+
+async function api(host, params) {
+  const r = await fetch(`https://${host}/w/api.php?format=json&origin=*&` + new URLSearchParams(params));
+  return r.json();
+}
+
+// Where the photo comes from: a hand-picked photo if there is one (Unsplash, or a Commons file name), else the Wikipedia article's main photo.
+async function findPhoto(food) {
+  const pick = picks[food.id];
+  if (pick && typeof pick === 'object') return pick; // a photo from Unsplash: { url, page, title }
+  if (pick) {
+    const j = await api('commons.wikimedia.org', { action: 'query', titles: 'File:' + pick, prop: 'imageinfo', iiprop: 'url', iiurlwidth: 640 });
+    const p = Object.values(j.query.pages)[0];
+    if (!p.imageinfo) throw new Error('no such file: ' + pick);
+    return { url: p.imageinfo[0].thumburl, page: p.imageinfo[0].descriptionurl, title: pick };
+  }
+  const j = await api('en.wikipedia.org', { action: 'query', titles: food.wiki, redirects: 1, prop: 'pageimages', piprop: 'thumbnail|name', pithumbsize: 640 });
+  const p = Object.values(j.query.pages)[0];
+  if (!p.thumbnail) throw new Error('no photo on article: ' + food.wiki);
+  return { url: p.thumbnail.source, page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.pageimage), title: p.pageimage };
+}
+
+function makeSticker(bitmap) {
+  // find the food's edges
+  const c = new OffscreenCanvas(bitmap.width, bitmap.height), x = c.getContext('2d');
+  x.drawImage(bitmap, 0, 0);
+  const img = x.getImageData(0, 0, c.width, c.height), d = img.data, W = c.width, H = c.height;
+  // drop faint wisps, then any loose bits much smaller than the main piece
+  const label = new Int32Array(W * H), sizes = [0];
+  for (let p = 0; p < W * H; p++) if (d[p * 4 + 3] < 90) d[p * 4 + 3] = 0;
+  for (let p = 0; p < W * H; p++) {
+    if (!d[p * 4 + 3] || label[p]) continue;
+    const id = sizes.length, stack = [p]; let n = 0; label[p] = id;
+    while (stack.length) {
+      const k = stack.pop(), kx = k % W; n++;
+      for (const m of [k - W, k + W, kx ? k - 1 : -1, kx < W - 1 ? k + 1 : -1]) {
+        if (m >= 0 && m < W * H && d[m * 4 + 3] && !label[m]) { label[m] = id; stack.push(m); }
+      }
+    }
+    sizes.push(n);
+  }
+  const keep = Math.max(...sizes) * 0.12;
+  for (let p = 0; p < W * H; p++) if (label[p] && sizes[label[p]] < keep) d[p * 4 + 3] = 0;
+  x.putImageData(img, 0, 0);
+  let l = c.width, t = c.height, r = 0, b = 0;
+  for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) {
+    if (d[(j * c.width + i) * 4 + 3] > 40) { if (i < l) l = i; if (i > r) r = i; if (j < t) t = j; if (j > b) b = j; }
+  }
+  if (r <= l || b <= t) throw new Error('nothing left after cut-out');
+  const w = r - l + 1, h = b - t + 1, s = (SIZE - PAD * 2) / Math.max(w, h);
+  const dw = w * s, dh = h * s, dx = (SIZE - dw) / 2, dy = (SIZE - dh) / 2;
+  const food = new OffscreenCanvas(SIZE, SIZE), fx = food.getContext('2d');
+  fx.imageSmoothingQuality = 'high';
+  fx.drawImage(c, l, t, w, h, dx, dy, dw, dh);
+  // a white copy of the shape, stamped in a circle, makes the sticker edge
+  const white = new OffscreenCanvas(SIZE, SIZE), wx = white.getContext('2d');
+  wx.drawImage(food, 0, 0); wx.globalCompositeOperation = 'source-in'; wx.fillStyle = '#fff'; wx.fillRect(0, 0, SIZE, SIZE);
+  const out = new OffscreenCanvas(SIZE, SIZE), ox = out.getContext('2d');
+  for (let ring = EDGE; ring > 0; ring -= 3) for (let a = 0; a < 32; a++) {
+    ox.drawImage(white, Math.cos(a * Math.PI / 16) * ring, Math.sin(a * Math.PI / 16) * ring);
+  }
+  ox.drawImage(white, 0, 0);
+  ox.drawImage(food, 0, 0);
+  return out.convertToBlob({ type: 'image/webp', quality: 0.9 });
+}
+
+async function exists(id) { return (await fetch(`../stickers/${id}.webp`, { method: 'HEAD' })).ok; }
+
+// Try-out: sticker-lab.html?test=test.json cuts out a list of photos ([{id, url}] or {id, src} for a ready
+// sticker) and only shows them. Nothing is saved.
+async function tryOut(file) {
+  const items = await (await fetch(file)).json();
+  grid.style.gridTemplateColumns = 'repeat(3, 150px)';
+  const { removeBackground } = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.6.0/+esm');
+  let n = 0;
+  for (const it of items) {
+    status.textContent = `Trying ${++n} of ${items.length}: ${it.id}`;
+    if (it.src || it.none) { cell(it, it.src || ''); continue; }
+    try {
+      const blob = await (await fetch(it.url)).blob();
+      const cut = await removeBackground(blob, q.has('cpu') ? {} : { device: 'gpu', model: 'isnet_fp16' });
+      const st = await makeSticker(await createImageBitmap(cut));
+      await fetch(`/save/zz-test-${it.id}.webp`, { method: 'POST', body: st }); // temporary file, for comparing
+      cell(it, URL.createObjectURL(st));
+    } catch (e) { window.labErrors.push(it.id + ': ' + e.message); cell(it, '', true); }
+  }
+  status.textContent = `Done. ${window.labErrors.length} failed. ${window.labErrors.join(' | ')}`;
+  window.labDone = true;
+}
+
+async function run() {
+  if (q.get('test')) return tryOut(q.get('test'));
+  const todo = [];
+  for (const food of window.FOODS) {
+    if (only ? only.includes(food.id) : !(await exists(food.id))) todo.push(food);
+    else if (!only) cell(food, `../stickers/${food.id}.webp`);
+  }
+  if (showOnly || !todo.length) { status.textContent = `Nothing to make. ${todo.length} missing.`; window.labDone = true; return; }
+  status.textContent = 'Loading the cut-out tool…';
+  const { removeBackground } = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.6.0/+esm');
+  const credits = {};
+  let n = 0;
+  for (const food of todo) {
+    status.textContent = `Making ${++n} of ${todo.length}: ${food.id}`;
+    try {
+      const photo = await findPhoto(food);
+      const blob = await (await fetch(photo.url)).blob();
+      const t0 = performance.now();
+      const cut = await removeBackground(blob, q.has('cpu') ? {} : { device: 'gpu', model: 'isnet_fp16' });
+      window.labLastMs = Math.round(performance.now() - t0);
+      const sticker = await makeSticker(await createImageBitmap(cut));
+      await fetch(`/save/${food.id}.webp`, { method: 'POST', body: sticker });
+      credits[food.id] = { title: photo.title, page: photo.page };
+      cell(food, URL.createObjectURL(sticker));
+    } catch (e) {
+      window.labErrors.push(food.id + ': ' + e.message);
+      cell(food, '', true);
+    }
+  }
+  await fetch('/credits', { method: 'POST', body: JSON.stringify(credits) });
+  status.textContent = `Done. ${window.labErrors.length} failed. ${window.labErrors.join(' | ')}`;
+  window.labDone = true;
+}
+run().catch(e => { status.textContent = 'Stopped: ' + e.message; window.labErrors.push(e.message); window.labDone = true; });
+</script>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headline font options</title>
+<meta name="claude:search" content="A side-by-side comparison of free Google Fonts for the headline of a kids' food chart. Each card shows the chart title, five red-to-green column headers and a line of plain body text, so wide, heavy headline fonts can be judged in place. Like a type specimen sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Dela+Gothic+One&family=Anybody:wdth,wght@150,900&family=Archivo:wdth,wght@125,900&family=Syne:wght@800&family=Krona+One&family=Lexend+Zetta:wght@800&family=Rubik+Mono+One&family=Tilt+Warp&family=Bagel+Fat+One&family=Rammetto+One&family=Chango&family=Gasoek+One&family=Black+Han+Sans&family=RocknRoll+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#222,#eee);--muted:light-dark(#6a6a6a,#a5a5a5);--card:light-dark(#f7f7f7,#1d1d1d);
+--c1:#ffc4c0;--k1:#9a1f17;--c2:#ffd6b0;--k2:#8a4300;--c3:#ffe99a;--k3:#6e5600;--c4:#d9f0a8;--k4:#4a6400;--c5:#b4e6a6;--k5:#1f6114}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:32px 20px 64px}
+header h1{margin:0;font-size:40px;line-height:1.05;font-weight:600;letter-spacing:-1px}
+header p{margin:10px 0 28px;color:var(--muted);max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:20px}
+.card{background:var(--card);border-radius:28px;padding:24px 24px 20px}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:14px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600;font-size:16px}
+.title{margin:0 0 18px;font-size:clamp(26px,6vw,40px);line-height:1.05;color:#111}
+:root[data-theme=dark] .title{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .title{color:#fff}}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.col{background:var(--bg);border-radius:18px;padding:12px 4px;text-align:center}
+.n{width:38px;height:38px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+.col span{display:block;font-size:13px;font-weight:500;line-height:1.2}
+.tray{font-size:22px;margin:0}
+.body{margin:4px 0 0;color:var(--muted);font-size:15px}
+.now{box-shadow:inset 0 0 0 2px var(--ink)}
+@media(max-width:600px){header h1{font-size:32px}.n{width:32px;height:32px;font-size:17px}.col span{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Headline font options</h1>
+<p>More fonts like Unbounded and Dela Gothic One: wide, heavy and blocky. Your two favourites are first, with an outline. All free on Google Fonts. Body text stays the system font. Leave a comment on the one you like.</p>
+</header>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+{
+const fonts=[
+ {name:'Unbounded',css:"'Unbounded'",w:700,note:'you liked this one',now:true},
+ {name:'Dela Gothic One',css:"'Dela Gothic One'",w:400,note:'you liked this one',now:true},
+ {name:'Anybody (wide, black)',css:"'Anybody'",w:900,st:'150%',note:'very wide and heavy, most like Unbounded'},
+ {name:'Archivo (expanded, black)',css:"'Archivo'",w:900,st:'125%',note:'wide and solid, a bit more serious'},
+ {name:'Krona One',css:"'Krona One'",w:400,note:'wide and clean, lighter weight'},
+ {name:'Lexend Zetta',css:"'Lexend Zetta'",w:800,note:'extra spaced out, calm'},
+ {name:'Syne',css:"'Syne'",w:800,note:'wide with quirky letters, arty'},
+ {name:'Rubik Mono One',css:"'Rubik Mono One'",w:400,note:'all capitals, chunky blocks'},
+ {name:'Tilt Warp',css:"'Tilt Warp'",w:400,note:'soft blocks, friendly'},
+ {name:'Bagel Fat One',css:"'Bagel Fat One'",w:400,note:'fat and round, playful'},
+ {name:'Rammetto One',css:"'Rammetto One'",w:400,note:'heavy and wide, poster feel'},
+ {name:'Chango',css:"'Chango'",w:400,note:'super heavy and wide, cartoon-like'},
+ {name:'Gasoek One',css:"'Gasoek One'",w:400,note:'thick blocks, close to Dela'},
+ {name:'Black Han Sans',css:"'Black Han Sans'",w:400,note:'tight solid blocks, close to Dela'},
+ {name:'RocknRoll One',css:"'RocknRoll One'",w:400,note:'blocky with rounded ends, from the same family of Japanese fonts as Dela'}
+];
+const cols=['Treat','Sometimes','Moderate','Healthy','Super healthy'];
+document.getElementById('grid').innerHTML=fonts.map(f=>{
+ const ff=`font-family:${f.css},sans-serif;font-weight:${f.w};font-stretch:${f.st||'normal'}`;
+ return `<section class="card${f.now?' now':''}">
+  <div class="meta"><b>${f.name}</b><span>${f.note}</span></div>
+  <h2 class="title" style="${ff}">My Food Chart</h2>
+  <div class="cols">${cols.map((c,i)=>`<div class="col"><div class="n" style="${ff};background:var(--c${i+1});color:var(--k${i+1})">${i+1}</div><span>${c}</span></div>`).join('')}</div>
+  <h3 class="tray" style="${ff}">Food pile</h3>
+  <p class="body">Drag each food into its column.</p>
+ </section>`}).join('');
+}
+</script>
+</body>
+</html>

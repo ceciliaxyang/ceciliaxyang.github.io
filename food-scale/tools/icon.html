@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App icon</title>
+<style>
+body{margin:0;background:#eee;font:15px -apple-system,system-ui,sans-serif;padding:24px}
+.row{display:flex;align-items:end;gap:24px;margin-bottom:28px;flex-wrap:wrap}
+.row b{width:100%;font-size:17px}
+canvas{border-radius:22.5%;box-shadow:0 6px 20px rgba(0,0,0,.18);background:#fff}
+.big{width:240px;height:240px}.mid{width:76px;height:76px}.small{width:40px;height:40px}
+</style>
+</head>
+<body>
+<!-- The app icon: a pile of food stickers on white (1024 × 1024). Each option is drawn big, at home-screen size and at
+     Settings/Spotlight size, to see which reads best small. ?save=<option> writes it to stickers/zz-icon.webp via serve.py. -->
+<div id="out"></div>
+<script>
+{
+// each sticker: [id, centre x, centre y, size, turn in degrees], drawn in order (last on top)
+const OPTIONS = {
+  a: ['Fruit pile', [['orange', 330, 370, 400, 0], ['banana', 640, 330, 520, -24], ['apple', 330, 690, 420, -4], ['strawberries', 700, 680, 420, 10], ['broccoli', 520, 540, 360, 0]]],
+  b: ['Treats and healthy, like the chart', [['pizza-pepperoni', 330, 360, 440, -14], ['banana', 680, 330, 480, -24], ['donut', 320, 700, 420, 0], ['apple', 700, 700, 400, 4], ['strawberries', 520, 530, 380, -6]]],
+  c: ['Three big stickers (chosen)', [['donut', 330, 390, 530, -6], ['apple', 700, 410, 500, 6], ['strawberries', 520, 705, 530, 0]]],
+  d: ['Four in a heap', [['banana', 520, 330, 560, -18], ['donut', 320, 620, 440, 0], ['apple', 710, 620, 420, 4], ['strawberries', 520, 740, 380, -4]]]
+};
+const load = id => new Promise(r => { const i = new Image(); i.onload = () => r(trim(i)); i.src = `../stickers/${id}.webp`; });
+// crop to the visible pixels and keep the aspect: returns a canvas whose longer side is the food's own size
+const trim = (img) => {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data; let l = c.width, t = c.height, r = 0, b = 0;
+  for (let y = 0; y < c.height; y++) for (let X = 0; X < c.width; X++) if (d[(y * c.width + X) * 4 + 3] > 20) { if (X < l) l = X; if (X > r) r = X; if (y < t) t = y; if (y > b) b = y; }
+  const o = document.createElement('canvas'); o.width = r - l + 1; o.height = b - t + 1;
+  o.getContext('2d').drawImage(c, l, t, o.width, o.height, 0, 0, o.width, o.height); return o;
+};
+const draw = async (key) => {
+  const [, items] = OPTIONS[key];
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1024, 1024);
+  for (const [id, cx, cy, s, deg] of items) {
+    const img = await load(id);
+    x.save(); x.translate(cx, cy); x.rotate(deg * Math.PI / 180);
+    x.shadowColor = 'rgba(0,0,0,.16)'; x.shadowBlur = 28; x.shadowOffsetY = 12;
+    const k = s / Math.max(img.width, img.height), w = img.width * k, h = img.height * k;
+    x.drawImage(img, -w / 2, -h / 2, w, h); x.restore();
+  }
+  return c;
+};
+(async () => {
+  const out = document.getElementById('out');
+  const save = new URLSearchParams(location.search).get('save');
+  for (const key of Object.keys(OPTIONS)) {
+    const c = await draw(key), row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = `<b>${key.toUpperCase()}. ${OPTIONS[key][0]}</b>`;
+    for (const cls of ['big', 'mid', 'small']) { const k = document.createElement('canvas'); k.width = k.height = 1024; k.className = cls; k.getContext('2d').drawImage(c, 0, 0); row.appendChild(k); }
+    out.appendChild(row);
+    if (save === key) c.toBlob(b => fetch('/save/zz-icon.webp', { method: 'POST', body: b }).then(() => document.title = 'saved'), 'image/webp', 1);
+  }
+})();
+}
+</script>
+</body>
+</html>

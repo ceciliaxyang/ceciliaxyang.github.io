@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food sticker library</title>
+<meta name="claude:search" content="A gallery of every food sticker used in Food Sort, a kid-friendly healthy food chart. Each sticker is shown large with its name, its column from 1 Treat to 5 Super healthy, and where the photo came from. Used to review the pictures and note which ones to change.">
+<meta name="robots" content="noindex">
+<style>
+  :root { --text: #000; --muted: #7b7b7b; --panel: #f7f7f7; --c1: #ded2f7; --c2: #f9d0dc; --c3: #fbe2a7; --c4: #c4e8d8; --c5: #cfeab0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 24px 64px; background: #fff; color: var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 40px; line-height: 40px; font-weight: 500; letter-spacing: -1.2px; }
+  .sub { margin: 12px 0 24px; color: var(--muted); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .filters button { padding: 10px 16px; border: 0; border-radius: 32px; background: var(--panel); color: var(--text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: #1a1a1a; color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  figure { margin: 0; padding: 12px 8px 14px; background: var(--panel); border-radius: 24px; text-align: center; min-width: 0; }
+  figure img { display: block; width: 100%; max-width: 150px; height: auto; aspect-ratio: 1; margin: 0 auto 6px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.1)) drop-shadow(0 4px 8px rgba(0,0,0,.12)); }
+  .name { font-size: 15px; line-height: 20px; font-weight: 500; }
+  .type { font-size: 12px; line-height: 16px; color: var(--muted); min-height: 16px; }
+  .meta { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; line-height: 16px; color: var(--muted); }
+  .num { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #000; font-weight: 600; }
+  .meta a { color: inherit; }
+  @media (max-width: 600px) { body { padding: 32px 12px 48px; } h1 { font-size: 32px; } .grid { grid-template-columns: repeat(3, 1fr); gap: 8px; } figure { border-radius: 16px; padding: 8px 4px 10px; } .name { font-size: 13px; line-height: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Food sticker library</h1>
+  <p class="sub" id="sub">Every picture in Food Sort.</p>
+  <div class="filters" id="filters" role="group" aria-label="Show"></div>
+  <div class="grid" id="grid"></div>
+</div>
+<script src="js/foods.js"></script>
+<script>
+(async () => {
+  let credits = {};
+  try { credits = await (await fetch('stickers/credits.json')).json(); } catch (e) {}
+  const source = id => { const p = (credits[id] || {}).page || ''; return p.includes('unsplash') ? 'Unsplash' : p ? 'Wikimedia' : ''; };
+  const grid = document.getElementById('grid'), filters = document.getElementById('filters');
+  const views = [['all', 'All'], ...window.FOOD_COLUMNS.map(c => ['c' + c.n, `${c.n} ${c.name}`]), ['Unsplash', 'From Unsplash'], ['Wikimedia', 'From Wikimedia']];
+  let view = 'all';
+  function draw() {
+    grid.textContent = '';
+    const foods = window.FOODS.filter(f => view === 'all' || view === 'c' + f.col || view === source(f.id));
+    foods.forEach(f => {
+      const fig = document.createElement('figure'); fig.id = 'food-' + f.id;
+      const img = document.createElement('img'); img.src = `stickers/${f.id}.webp`; img.alt = ''; img.width = 256; img.height = 256; img.loading = 'lazy';
+      const name = document.createElement('div'); name.className = 'name'; name.textContent = f.name;
+      const type = document.createElement('div'); type.className = 'type'; type.textContent = f.type;
+      const meta = document.createElement('div'); meta.className = 'meta';
+      const num = document.createElement('span'); num.className = 'num'; num.textContent = f.col; num.style.background = `var(--c${f.col})`;
+      meta.appendChild(num);
+      const c = credits[f.id];
+      if (c && c.page) { const a = document.createElement('a'); a.href = c.page; a.textContent = source(f.id); meta.appendChild(a); }
+      fig.append(img, name, type, meta); grid.appendChild(fig);
+    });
+    document.getElementById('sub').textContent = `${foods.length} of ${window.FOODS.length} pictures in Food Sort.`;
+    [...filters.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
+  }
+  views.forEach(([v, label]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = label;
+    b.onclick = () => { view = v; draw(); }; filters.appendChild(b);
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+# the app build (scripts/build-app.sh) and Xcode's own build output
+www/
+ios/App/build/
+ios/DerivedData/
+*.xcuserstate
+xcuserdata/
+build/

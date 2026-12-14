@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Review</title>
+<style>body{font:13px system-ui;background:#f7f7f7;margin:6px}.f{display:inline-block;vertical-align:top;margin:3px;padding:4px;background:#fff;border-radius:10px;text-align:center}.f b{display:block;font-size:11px}img{width:100px;height:100px;object-fit:contain}</style>
+<div id="g"></div>
+<script>
+fetch('test3.json').then(r=>r.json()).then(async items=>{
+  const g=document.getElementById('g'); const by={};
+  items.forEach(i=>{const [k,n]=i.id.split('--'); (by[k]=by[k]||[]).push(i.id)});
+  const only=new URLSearchParams(location.search).get('from')|0;
+  Object.entries(by).slice(only, only+24).forEach(([k,ids])=>{const d=document.createElement('div');d.className='f';d.innerHTML='<b>'+k+'</b>'+ids.map(id=>`<img src="../stickers/zz-test-${id}.webp" title="${id}"><span>${id.split('--')[1]}</span>`).join('');g.appendChild(d)});
+});
+</script>

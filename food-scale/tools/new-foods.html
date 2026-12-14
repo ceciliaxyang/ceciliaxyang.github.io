@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><title>New foods</title>
+<style>body{font:12px system-ui;background:#fbf4e6;margin:8px}.g{display:flex;flex-wrap:wrap;gap:6px}.f{width:104px;background:#fff;border-radius:14px;padding:6px;text-align:center}.f img{width:92px;height:92px;object-fit:contain}.f b{display:block;font-weight:500}.c{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:9px;background:#eee}</style>
+<div class="g" id="g"></div>
+<script src="../js/foods.js"></script>
+<script>
+const NEW = ['marshmallows','milkshake','bubble-tea','churros','caramel-popcorn','toaster-pastry','dove-chocolate','brownie','apple-pie','cheese-puffs','hot-chocolate','fruit-punch','mooncake','egg-tart','fried-chicken','french-toast','sausage','mozzarella-sticks','corn-dog','spring-rolls','scallion-pancake','cornbread','string-cheese','cottage-cheese','rice-cakes','trail-mix','dried-mango','bean-burrito','bao','pho','congee','mashed-potatoes','teriyaki-chicken','fruit-pop','bok-choy','snap-peas','kale','brussels-sprouts','asparagus','zucchini','clementine','lychee','dragon-fruit','cantaloupe','plum','lentil-soup','shrimp','quinoa','tomato-egg'];
+const g = document.getElementById('g');
+for (const id of NEW) { const f = FOODS.find(x => x.id === id); if (!f) continue;
+  g.insertAdjacentHTML('beforeend', `<div class="f"><img src="../stickers/${id}.webp?${Date.now()}" onerror="this.style.opacity=.15"><b>${f.name}</b><span class="c">${f.col}</span></div>`); }
+</script>

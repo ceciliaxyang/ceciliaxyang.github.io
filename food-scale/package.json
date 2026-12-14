@@ -1,0 +1,18 @@
+{
+  "name": "food-chart",
+  "private": true,
+  "description": "Food Sort as an iPhone and iPad app (Capacitor). The website itself needs none of this: it's plain HTML, CSS and JS.",
+  "scripts": {
+    "build:app": "sh scripts/build-app.sh",
+    "ios": "npm run build:app && npx cap sync ios && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor/preferences": "^8.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  }
+}
