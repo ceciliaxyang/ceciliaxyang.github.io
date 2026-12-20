@@ -106,8 +106,122 @@ function glassBar(x, { L = 102, Y = 740, W = 820, H = 180, caret = '#2f5d1f' } =
 }
 const lin = (stops, x0 = 0, y0 = 0, x1 = 1024, y1 = 1024) => x => { const g = x.createLinearGradient(x0, y0, x1, y1); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); };
 const blobs = (base, spots) => x => { x.fillStyle = base; x.fillRect(0, 0, 1024, 1024); for (const [cx, cy, r, col] of spots) { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); } };
+// A flat bar: plain colour, no shine or rim. stripes = five blocks instead of a blend; shadow = a soft drop under it
+function flatBar(x, { L = 102, Y = 740, W = 820, H = 180, caret = '#2f5d1f', stripes = false, shadow = 0 } = {}) {
+  const seg = W / 5;
+  if (shadow) { x.save(); x.shadowColor = `rgba(80,50,10,${shadow})`; x.shadowBlur = 24; x.shadowOffsetY = 10; rrect(x, L, Y, W, H, H / 2); x.fillStyle = BOLD[2]; x.fill(); x.restore(); }
+  x.save(); rrect(x, L, Y, W, H, H / 2); x.clip();
+  if (stripes) BOLD.forEach((col, i) => { x.fillStyle = col; x.fillRect(L + i * seg, Y, seg + 1, H); });
+  else { const c = x.createLinearGradient(L, 0, L + W, 0); BOLD.forEach((col, i) => c.addColorStop(i / 4, col)); x.fillStyle = c; x.fillRect(L, Y, W, H); }
+  x.restore();
+  const px = L + 4.5 * seg, t = H * .3; x.fillStyle = caret; x.lineJoin = 'round'; x.lineWidth = t * .35; x.strokeStyle = caret;
+  x.beginPath(); x.moveTo(px - t * .75, Y - t * 1.25); x.lineTo(px + t * .75, Y - t * 1.25); x.lineTo(px, Y - t * .35); x.closePath(); x.fill(); x.stroke();
+}
+// A drawn strawberry (no photo). style: 'flat' | 'soft' | 'outline' | 'chunky'
+const T = document.createElement("canvas").getContext("2d");
+function berry(x, cx, cy, s, deg, style) {
+  const k = s / 600; x.save(); x.translate(cx, cy); x.rotate(deg * Math.PI / 180); x.scale(k, k);
+  const chunky = style === 'chunky';
+  const body = new Path2D(); const w = chunky ? 265 : 240, tip = chunky ? 235 : 255;
+  body.moveTo(0, tip); body.bezierCurveTo(-130, tip - 25, -w - 10, 90, -w, -60); body.bezierCurveTo(-w + 8, -175, -120, -205, 0, -185);
+  body.bezierCurveTo(120, -205, w - 8, -175, w, -60); body.bezierCurveTo(w + 10, 90, 130, tip - 25, 0, tip); body.closePath();
+  const ink = '#6b1717', leafInk = '#1d4d22', line = style === 'outline' || chunky ? 16 : 0;
+  // body
+  if (style === 'soft' || chunky) { const g = x.createRadialGradient(-80, -90, 20, 0, 20, 300); g.addColorStop(0, '#ff7a6e'); g.addColorStop(.6, '#f0383a'); g.addColorStop(1, '#c81f2c'); x.fillStyle = g; }
+  else x.fillStyle = '#f2403c';
+  x.fill(body);
+  if (style === 'flat' || style === 'outline') { x.save(); x.clip(body); x.fillStyle = '#d42c33'; x.beginPath(); x.ellipse(150, 40, 160, 260, -.3, 0, Math.PI * 2); x.fill(); x.restore(); }
+  // seeds
+  x.save(); x.clip(body);
+  for (let row = 0; row < 7; row++) for (let col = -4; col <= 4; col++) {
+    const sx = col * 62 + (row % 2 ? 31 : 0), sy = -110 + row * 58;
+    if (!T.isPointInPath(body, sx, sy)) continue;
+    // keep seeds away from the edge
+    let ok = true; for (const [dx, dy] of [[34, 0], [-34, 0], [0, 34], [0, -30]]) if (!T.isPointInPath(body, sx + dx, sy + dy)) ok = false;
+    if (!ok) continue;
+    x.save(); x.translate(sx, sy); x.rotate(sx / 900);
+    if (style === 'soft' || chunky) { x.fillStyle = 'rgba(120,10,20,.28)'; x.beginPath(); x.ellipse(0, 5, 11, 17, 0, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = '#ffe27a'; x.beginPath(); x.moveTo(0, -14); x.quadraticCurveTo(10, 0, 0, 13); x.quadraticCurveTo(-10, 0, 0, -14); x.fill(); x.restore();
+  }
+  x.restore();
+  if (style === 'soft' || chunky) { x.save(); x.clip(body); x.fillStyle = 'rgba(255,255,255,.45)'; x.beginPath(); x.ellipse(-140, -70, 36, 70, .5, 0, Math.PI * 2); x.fill(); x.restore(); }
+  if (line) { x.lineWidth = line; x.strokeStyle = ink; x.lineJoin = 'round'; x.stroke(body); }
+  // leaves: pointed leaves fanning out from the top
+  const leaf = (ang, len, wid) => { const p = new Path2D(); p.moveTo(0, 0); p.quadraticCurveTo(wid, len * .45, 0, len); p.quadraticCurveTo(-wid, len * .45, 0, 0); x.save(); x.translate(0, -185); x.rotate(ang); return p; };
+  const leaves = [[-1.75, 150, 46], [-1.0, 170, 50], [-.25, 120, 40], [.25, 120, 40], [1.0, 170, 50], [1.75, 150, 46], [0, 95, 38]];
+  for (const [i, [a, len, wid]] of leaves.entries()) {
+    const p = leaf(Math.PI - a * 1, len, wid);
+    x.fillStyle = i % 2 ? '#3aa04a' : '#4cb85a'; if (style === 'flat') x.fillStyle = i % 2 ? '#2f9442' : '#45b356';
+    x.fill(p); if (line) { x.lineWidth = line * .8; x.strokeStyle = leafInk; x.lineJoin = 'round'; x.stroke(p); }
+    x.restore();
+  }
+  // stem
+  const st = new Path2D(); st.roundRect(-14, -300, 28, 125, 14); x.save(); x.translate(0, 0); x.rotate(.12); x.fillStyle = '#3d8f3f'; x.fill(st); if (line) { x.lineWidth = line * .8; x.strokeStyle = leafInk; x.stroke(st); } x.restore();
+  x.restore();
+}
+// A cuter flat strawberry: plumper, fewer bigger seeds, round leaves. face: 'none' | 'happy' | 'sleepy'
+function cuteBerry(x, cx, cy, s, deg, { face = 'none', blush = false } = {}) {
+  const k = s / 600; x.save(); x.translate(cx, cy); x.rotate(deg * Math.PI / 180); x.scale(k, k);
+  const body = new Path2D(), w = 238, tip = 248, top = -165;
+  body.moveTo(0, tip); body.bezierCurveTo(-110, tip - 15, -w - 4, 110, -w, -40); body.bezierCurveTo(-w + 10, -150, -130, top - 22, 0, top);
+  body.bezierCurveTo(130, top - 22, w - 10, -150, w, -40); body.bezierCurveTo(w + 4, 110, 110, tip - 15, 0, tip); body.closePath();
+  x.fillStyle = '#f2403c'; x.fill(body);
+  x.save(); x.clip(body); x.fillStyle = '#e4363a'; x.beginPath(); x.ellipse(185, 60, 150, 270, -.3, 0, Math.PI * 2); x.fill(); x.restore();
+  // seeds: fewer and bigger, kept clear of the face
+  for (let row = 0; row < 6; row++) for (let col = -3; col <= 3; col++) {
+    const sx = col * 78 + (row % 2 ? 39 : 0), sy = -95 + row * 64;
+    if ((face !== 'none' || blush) && Math.abs(sx) < 150 && sy > -40 && sy < 110) continue;
+    let ok = true; for (const [dx, dy] of [[0, 0], [42, 0], [-42, 0], [0, 40], [0, -36]]) if (!T.isPointInPath(body, sx + dx, sy + dy)) ok = false;
+    if (!ok) continue;
+    x.save(); x.translate(sx, sy); x.rotate(sx / 800); x.fillStyle = '#ffe27a';
+    x.beginPath(); x.ellipse(0, 0, 9, 15, 0, 0, Math.PI * 2); x.fill(); x.restore();
+  }
+  // face
+  if (blush) { x.fillStyle = 'rgba(255,150,170,.75)'; for (const bx of [-118, 118]) { x.beginPath(); x.ellipse(bx, 60, 34, 20, 0, 0, Math.PI * 2); x.fill(); } }
+  x.fillStyle = x.strokeStyle = '#3a1414'; x.lineCap = 'round'; x.lineWidth = 13;
+  if (face === 'happy') {
+    for (const ex of [-72, 72]) { x.beginPath(); x.ellipse(ex, 18, 19, 25, 0, 0, Math.PI * 2); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(ex + 6, 8, 7, 0, Math.PI * 2); x.fill(); x.fillStyle = '#3a1414'; }
+    x.beginPath(); x.arc(0, 55, 24, .2 * Math.PI, .8 * Math.PI); x.stroke();
+  }
+  if (face === 'sleepy') {
+    for (const ex of [-72, 72]) { x.beginPath(); x.arc(ex, 12, 22, .15 * Math.PI, .85 * Math.PI); x.stroke(); }
+    x.beginPath(); x.arc(0, 50, 20, .2 * Math.PI, .8 * Math.PI); x.stroke();
+  }
+  // leaves: short, rounded, like a little hat
+  const leaves = [[-1.65, 120, 58], [-.85, 135, 62], [0, 105, 56], [.85, 135, 62], [1.65, 120, 58]];
+  for (const [i, [a, len, wid]] of leaves.entries()) {
+    const p = new Path2D(); p.moveTo(0, 0); p.bezierCurveTo(wid, len * .2, wid * .7, len, 0, len); p.bezierCurveTo(-wid * .7, len, -wid, len * .2, 0, 0);
+    x.save(); x.translate(0, top + 8); x.rotate(Math.PI - a); x.fillStyle = i % 2 ? '#2f9442' : '#45b356'; x.fill(p); x.restore();
+  }
+  // a short curled stem
+  x.strokeStyle = '#3d8f3f'; x.lineWidth = 28; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(0, top + 5); x.quadraticCurveTo(-10, top - 110, 50, top - 140); x.stroke();
+  x.restore();
+}
+const cream = x => { x.fillStyle = '#fbf4e6'; x.fillRect(0, 0, 1024, 1024); };
 const OPTIONS = {
-  b0: ['Cream', 'Solid', async x => { (x => { x.fillStyle = '#fbf4e6'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  i1: ['Flat drawing', 'Your pick from last time', async x => { cream(x); flatBar(x, { stripes: true }); berry(x, 512, 395, 640, -6, 'flat'); }],
+  c1: ['Plump', 'Rounder, bigger seeds, round leaves, curly stem', async x => { cream(x); flatBar(x, { stripes: true }); cuteBerry(x, 512, 410, 640, -6); }],
+  c2: ['Happy face', 'Plump, with eyes, a smile and pink cheeks', async x => { cream(x); flatBar(x, { stripes: true }); cuteBerry(x, 512, 410, 640, -6, { face: 'happy', blush: true }); }],
+  c3: ['Sleepy face', 'Plump, with closed happy eyes and pink cheeks', async x => { cream(x); flatBar(x, { stripes: true }); cuteBerry(x, 512, 410, 640, -6, { face: 'sleepy', blush: true }); }],
+  c4: ['Just cheeks', 'Plump, pink cheeks, no face', async x => { cream(x); flatBar(x, { stripes: true }); cuteBerry(x, 512, 410, 640, -6, { blush: true }); }],
+};
+const OLD3 = {
+  f4: ['Now', 'Build 8 (photo)', async x => { cream(x); flatBar(x, { stripes: true }); await sticker(x, 'strawberries', 512, 355, 600, -6, false); }],
+  i1: ['Flat drawing', 'Plain shapes, one shade for the dark side', async x => { cream(x); flatBar(x, { stripes: true }); berry(x, 512, 395, 640, -6, 'flat'); }],
+  i2: ['Soft drawing', 'A gentle shine, like a storybook', async x => { cream(x); flatBar(x, { stripes: true }); berry(x, 512, 395, 640, -6, 'soft'); }],
+  i3: ['Outlined', 'Flat colours with a dark outline, like a sticker book', async x => { cream(x); flatBar(x, { stripes: true }); berry(x, 512, 395, 640, -6, 'outline'); }],
+  i4: ['Chunky', 'Rounder, with an outline and a shine', async x => { cream(x); flatBar(x, { stripes: true }); berry(x, 512, 395, 640, -6, 'chunky'); }],
+};
+const OLD2 = {
+  b0: ['Now (glass)', 'Build 7, for comparison', async x => { cream(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  f1: ['Flat blend', 'Same colours, no shine or rim, a soft shadow', async x => { cream(x); flatBar(x, { shadow: .14 }); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  f2: ['Flattest', 'No shine, no rim, no shadows at all', async x => { cream(x); flatBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6, false); }],
+  f3: ['Flat blocks', 'Five solid blocks, like the five columns', async x => { cream(x); flatBar(x, { stripes: true, shadow: .14 }); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
+  f4: ['Flattest blocks', 'Five blocks, no shadows at all', async x => { cream(x); flatBar(x, { stripes: true }); await sticker(x, 'strawberries', 512, 355, 600, -6, false); }],
+};
+const OLD = {
+  b0:['Cream', 'Solid', async x => { (x => { x.fillStyle = '#fbf4e6'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
   b1: ['White', 'Solid', async x => { (x => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
   b2: ['Butter', 'Solid', async x => { (x => { x.fillStyle = '#fff0b8'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],
   b3: ['Mint', 'Solid', async x => { (x => { x.fillStyle = '#d8f3cc'; x.fillRect(0, 0, 1024, 1024); })(x); glassBar(x); await sticker(x, 'strawberries', 512, 355, 600, -6); }],

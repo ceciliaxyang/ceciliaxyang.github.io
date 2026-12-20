@@ -54,8 +54,7 @@
   }
   // Food wheel (see Food wheel below): on unless it was switched off in Settings (?wheel forces it on).
   const WHEEL_KEY = 'food-scale-wheel';
-  let wheel = true;
-  try { wheel = new URLSearchParams(location.search).has('wheel') || localStorage.getItem(WHEEL_KEY) !== 'off'; } catch (e) {}
+  let wheel = true; // the food wheel is always on (its Settings switch was removed)
   const pileSize = () => wheel ? wheelSize().slots : innerWidth < 600 ? 5 : 8; // the wheel is filled all the way round
   // Top the pile up with foods that haven't been sorted yet, picked at random.
   function refill() {
@@ -344,27 +343,45 @@
     if (sameDay(d, new Date(now - day))) return `Yesterday, ${time}`;
     return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(d.getFullYear() !== now.getFullYear() && { year: 'numeric' }) }) + `, ${time}`;
   }
-  function showScores(highlight) {
+  function showScores(highlight, live) {
     const board = topTen(getScores());
+    // live: the game being played now. It shows in its place among the best games, marked "Now".
+    const now = live && score(), place = now ? board.filter(s => s.pts >= now).length + 1 : 0;
     const pop = document.createElement('div'); pop.className = 'finale scores'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-label', 'Leaderboard');
-    pop.innerHTML = `<div class="finale-card"><h2>Leaderboard</h2>${board.length ? '<ol class="scores-list"></ol>' : '<p>No scores yet. Sort some foods, and your best games will show up here!</p>'}
+    const need = place > 10 ? board[9].pts - now + 1 : 0;
+    const sub = !now ? '' : place === 1 ? `You're <b>#1</b> right now!` : place <= 10 ? `You're <b>#${place}</b> right now` : `<b>${need}</b> more point${need === 1 ? '' : 's'} to get on the board`;
+    pop.innerHTML = `<div class="finale-card"><h2>Leaderboard</h2>${sub ? `<p class="scores-sub">${sub}</p>` : ''}${board.length || now ? '<ol class="scores-list"></ol>' : '<p>No scores yet. Sort some foods, and your best games will show up here!</p>'}
       <div class="finale-btns"><button type="button" class="btn scores-close">Done</button></div></div>`;
     const ol = pop.querySelector('ol');
-    board.forEach((s, i) => {
+    const nowRow = rank => {
+      const li = document.createElement('li'); li.className = 'now';
+      li.innerHTML = `<span class="scores-rank">${rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : rank <= 10 ? rank : '–'}</span><span class="scores-when">Now<small>${chart.length} food${chart.length === 1 ? '' : 's'} sorted so far</small></span><span class="scores-pts"><span aria-hidden="true">★</span> ${now}</span>`;
+      return li;
+    };
+    const shown = place && place <= 10 ? board.slice(0, 9) : board; // the game now takes one of the ten places
+    shown.forEach((s, i) => {
+      if (place === i + 1) ol.appendChild(nowRow(place));
+      i = place && i + 1 >= place ? i + 1 : i;
       const li = document.createElement('li'); if (highlight && s.at === highlight) li.className = 'new';
       li.innerHTML = `<span class="scores-rank">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="scores-when"></span><span class="scores-pts"><span aria-hidden="true">★</span> ${s.pts}</span>`;
       const w = li.querySelector('.scores-when'), sub = document.createElement('small');
       w.textContent = when(s.at); sub.textContent = s.n < s.of ? `${s.n} foods sorted` : 'All foods sorted'; w.appendChild(sub);
       ol.appendChild(li);
     });
+    if (place && !ol.querySelector('.now')) ol.appendChild(nowRow(place)); // last on the board, or below it
     document.body.appendChild(pop);
+    ol?.querySelector('.now')?.scrollIntoView({ block: 'center' });
     requestAnimationFrame(() => pop.classList.add('in'));
     const close = () => { pop.classList.remove('in'); setTimeout(() => pop.remove(), 300); };
     pop.querySelector('.scores-close').onclick = close;
     pop.onclick = e => { if (e.target === pop) close(); };
     pop.querySelector('.scores-close').focus();
   }
-  $('scores-btn').onclick = () => { openSettings(false); showScores(); };
+  $('scores-btn').onclick = () => { openSettings(false); showScores(0, true); };
+  // Tapping the points opens the leaderboard, showing where this game's score would rank.
+  const scoreEl = $('score'); scoreEl.tabIndex = 0;
+  scoreEl.onclick = () => showScores(0, true);
+  scoreEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showScores(0, true); } };
   function finale() {
     hideToast();
     const exact = chart.filter(id => pointsFor(id) === POINTS.exact).length, pts = score();
@@ -497,6 +514,86 @@
   setBtn.onclick = () => openSettings(setMenu.hidden);
   document.addEventListener('pointerdown', e => { if (!e.target.closest('.settings')) openSettings(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !setMenu.hidden) { openSettings(false); setBtn.focus(); } });
+
+  // ---------- Picture credits: a full-height sheet, like the ones in iPhone apps ----------
+  // It slides up from the bottom over a dimmed page. Swipe it down (from the top bar, or from the list when it is
+  // scrolled to the top), tap the dimmed page, press Done or Escape, and it slides away.
+  let credits = null;
+  function creditsSheet() {
+    if (credits) return credits;
+    const wrap = document.createElement('div'); wrap.className = 'psheet-wrap'; wrap.hidden = true;
+    wrap.innerHTML = `<div class="psheet-dim"></div><section class="psheet" role="dialog" aria-modal="true" aria-labelledby="psheet-title">
+      <div class="psheet-top"><span class="psheet-grab" aria-hidden="true"></span><h2 id="psheet-title">Picture credits</h2><button type="button" class="psheet-done">Done</button></div>
+      <div class="psheet-body"><p>The food stickers are cut out from photos on Wikimedia Commons and Unsplash. Each link goes to the original photo and its author.</p><ul class="psheet-list"></ul></div></section>`;
+    document.body.appendChild(wrap);
+    const sheetEl = wrap.querySelector('.psheet'), dim = wrap.querySelector('.psheet-dim'), body = wrap.querySelector('.psheet-body'), top = wrap.querySelector('.psheet-top');
+    let filled = false, lastFocus = null;
+    const fill = () => {
+      if (filled) return; filled = true;
+      fetch('stickers/credits.json').then(r => r.json()).then(c => {
+        const ul = wrap.querySelector('.psheet-list');
+        FOODS.forEach(f => {
+          const cr = c[f.id]; if (!cr) return;
+          const li = document.createElement('li'), img = document.createElement('img'), a = document.createElement('a');
+          img.src = `stickers/${f.id}.webp`; img.alt = ''; img.loading = 'lazy'; img.width = img.height = 44;
+          a.href = cr.page; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${f.name}${f.type ? ' (' + f.type + ')' : ''}`;
+          li.append(img, a); ul.appendChild(li);
+        });
+      }).catch(() => { filled = false; });
+    };
+    // Moving the sheet: y is how far down it has been pulled, in pixels
+    const setY = (y, animate) => {
+      sheetEl.style.transition = dim.style.transition = animate ? '' : 'none';
+      sheetEl.style.transform = y ? `translateY(${y}px)` : '';
+      dim.style.opacity = y ? String(Math.max(0, 1 - y / sheetEl.offsetHeight)) : '';
+    };
+    const open = () => {
+      lastFocus = document.activeElement; fill(); wrap.hidden = false; body.scrollTop = 0;
+      setY(0, true); void sheetEl.offsetWidth; wrap.classList.add('open');
+      document.documentElement.classList.add('psheet-on');
+      wrap.querySelector('.psheet-done').focus({ preventScroll: true });
+    };
+    const close = () => {
+      if (wrap.hidden || !wrap.classList.contains('open')) return;
+      setY(0, true); wrap.classList.remove('open'); document.documentElement.classList.remove('psheet-on');
+      const done = () => { if (!wrap.classList.contains('open')) wrap.hidden = true; };
+      sheetEl.addEventListener('transitionend', done, { once: true }); setTimeout(done, 600);
+      lastFocus?.focus?.({ preventScroll: true });
+    };
+    // Letting go: a quick flick down, or pulled more than a quarter of the way, closes it; otherwise it springs back
+    const release = (y, v) => {
+      if (v > 0.5 || y > sheetEl.offsetHeight * 0.25) { sheetEl.style.transition = dim.style.transition = ''; sheetEl.style.transform = ''; dim.style.opacity = ''; close(); }
+      else setY(0, true);
+    };
+    let pull = null;
+    const start = (yy) => ({ y0: yy, y: 0, t: performance.now(), last: yy, v: 0, on: false });
+    const move = (yy) => {
+      const now = performance.now(), dt = Math.max(1, now - pull.t);
+      pull.v = 0.7 * pull.v + 0.3 * ((yy - pull.last) / dt); pull.last = yy; pull.t = now;
+      pull.y = Math.max(0, yy - pull.y0); setY(pull.y, false);
+    };
+    // The top bar always drags the sheet
+    top.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; pull = start(e.clientY); pull.on = true; top.setPointerCapture(e.pointerId); });
+    top.addEventListener('pointermove', e => { if (pull?.on) move(e.clientY); });
+    const topUp = () => { if (!pull?.on) return; const p = pull; pull = null; release(p.y, p.v); };
+    top.addEventListener('pointerup', topUp); top.addEventListener('pointercancel', topUp);
+    // The list drags the sheet only when it is scrolled to the very top and the finger moves down
+    body.addEventListener('touchstart', e => { pull = start(e.touches[0].clientY); pull.atTop = body.scrollTop <= 0; }, { passive: true });
+    body.addEventListener('touchmove', e => {
+      if (!pull || !pull.atTop) return;
+      const yy = e.touches[0].clientY;
+      if (!pull.on) { if (yy - pull.y0 < 4) { if (yy < pull.y0) pull.atTop = false; return; } pull.on = true; pull.y0 = yy; }
+      e.preventDefault(); move(yy);
+    }, { passive: false });
+    const bodyUp = () => { if (!pull) return; const p = pull; pull = null; if (p.on) release(p.y, p.v); };
+    body.addEventListener('touchend', bodyUp); body.addEventListener('touchcancel', bodyUp);
+    dim.onclick = close;
+    wrap.querySelector('.psheet-done').onclick = close;
+    wrap.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    credits = { open, close };
+    return credits;
+  }
+  $('credits-btn').onclick = () => { openSettings(false); creditsSheet().open(); };
 
   // ---------- Drag and drop (mouse, finger or pen) ----------
   let drag = null;
@@ -729,8 +826,7 @@
   }
   pileEl.addEventListener('focusin', e => { if (!wheel) return; const i = wheelItems().indexOf(e.target.closest('.food')); if (i >= 0) spinTo(i); });
   function setWheel(on) {
-    wheel = on; keep(WHEEL_KEY, on ? 'on' : 'off');
-    const b = $('wheel-btn'); b.querySelector('.ml').textContent = on ? 'Food wheel: On' : 'Food wheel: Off'; b.setAttribute('aria-pressed', on);
+    wheel = on; keep(WHEEL_KEY, 'on');
     tray.classList.toggle('wheel', on); document.documentElement.classList.toggle('wheel-on', on); setBig(false); stopSpin();
     pileEl.querySelector('.wheel-disc')?.remove(); pileEl.style.clipPath = '';
     if (on) { refill(); save(); }
@@ -739,7 +835,6 @@
     if (!on) wheelItems().forEach(el => { el.style.transform = el.style.transformOrigin = el.style.visibility = ''; });
     checkRows();
   }
-  $('wheel-btn').onclick = () => setWheel(!wheel);
   // Sorted foods show just their picture; a switch in Settings shows their names too.
   const NAMES_KEY = 'food-scale-names';
   let names = false;
@@ -834,8 +929,14 @@
   // The wheel is laid out from the pile's width, so whenever that width changes (rotating the iPad, the app
   // window settling at launch, Split View), lay it out again: otherwise it stays centred on the old width.
   let pileW = 0;
-  new ResizeObserver(() => { if (!wheel || pileEl.clientWidth === pileW) return; pileW = pileEl.clientWidth; if (pile.length < pileSize()) { refill(); save(); render(); } else layoutWheel(); }).observe(pileEl);
-  addEventListener('resize', () => { lapCols(); if (!wheel) return; if (pile.length < pileSize()) { refill(); save(); render(); } else layoutWheel(); }); // a bigger screen holds a bigger wheel
+  new ResizeObserver(() => { if (!wheel || pileEl.clientWidth === pileW) return; pileW = pileEl.clientWidth; fitWheel(); }).observe(pileEl);
+  addEventListener('resize', () => { lapCols(); if (wheel) fitWheel(); }); // a bigger screen holds a bigger wheel
+  // When the screen changes size (turning the phone), the wheel holds a different number of foods. Fill it up, or take
+  // the extras off, so foods never bunch up on top of each other after turning back upright.
+  function fitWheel() {
+    if (pile.length < pileSize()) { refill(); save(); }
+    if (wheelItems().length !== Math.min(pile.length, pileSize())) render(); else layoutWheel();
+  }
 
   // Once the page scrolls and the column names stick to the top, they square off and cover all the way up,
   // so no food peeks out above or beside them.
@@ -867,7 +968,6 @@
       refill(); render();
     });
     get(SOUND_KEY).then(v => { if (v && (v === 'on') !== soundOn) { soundOn = v === 'on'; try { localStorage.setItem(SOUND_KEY, v); } catch (e) {} showSound(); } });
-    get(WHEEL_KEY).then(v => { if (v && (v === 'on') !== wheel) setWheel(v === 'on'); });
     get(NAMES_KEY).then(v => { if (v && (v === 'on') !== names) setNames(v === 'on'); });
     get(SPEAK_KEY).then(v => { if (v && (v === 'on') !== speakOn) setSpeak(v === 'on', true); });
     get(THEME_KEY).then(v => { if (v && v !== theme && THEMES.some(([k]) => k === v)) { setTheme(v, true); try { localStorage.setItem(THEME_KEY, v); } catch (e) {} } });

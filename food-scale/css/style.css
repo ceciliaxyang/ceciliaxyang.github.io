@@ -599,3 +599,36 @@ html[data-mat] .toast { transition: none; } /* option previews: show the toast s
 .toast > .pts, html[data-mat] .toast > .pts, html[data-mat^="w-"] .toast > .pts { display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px 0 9px; border-radius: 999px;
   background: #fff; color: #1d1d1f; font-size: 15px; font-weight: 700; box-shadow: 0 1px 4px rgba(110, 70, 20, .12); }
 .toast > .pts .score-star { font-size: 16px; }
+
+/* Food wheel: only the round wheel itself catches fingers. The corners beside it let touches through,
+   so foods in the side columns (Treat, Super healthy) can still be dragged there. */
+.tray.wheel, .tray.wheel .pile { pointer-events: none; }
+.tray.wheel .wheel-disc, .tray.wheel .pile .food, .tray.wheel .pile .more, .tray.wheel .tray-tools { pointer-events: auto; touch-action: none; }
+
+/* Leaderboard opened from the points: where this game would rank right now */
+.scores-sub { margin: -6px 0 16px; font-size: 16px; color: var(--text); }
+.scores-sub b { font-family: "Unbounded", -apple-system, system-ui, sans-serif; }
+.scores-list li.now { background: #fff3c4; box-shadow: inset 0 0 0 2px #ffb703; }
+
+/* Picture credits: a full-height sheet that slides up from the bottom, like an iPhone app's sheet */
+.psheet-wrap { position: fixed; inset: 0; z-index: 90; }
+.psheet-wrap[hidden] { display: none; }
+.psheet-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .32); opacity: 0; transition: opacity .4s ease; }
+.psheet { position: absolute; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + 12px); margin: 0 auto; max-width: 680px;
+  display: flex; flex-direction: column; background: #fff; border-radius: 14px 14px 0 0; box-shadow: 0 -6px 30px rgba(0, 0, 0, .14);
+  transform: translateY(105%); transition: transform .5s cubic-bezier(.32, .72, 0, 1); will-change: transform; }
+.psheet-wrap.open .psheet { transform: none; }
+.psheet-wrap.open .psheet-dim { opacity: 1; }
+.psheet-top { position: relative; flex: none; display: flex; align-items: center; justify-content: center; height: 58px; padding: 6px 16px 0; touch-action: none; cursor: grab; border-bottom: 1px solid rgba(0, 0, 0, .06); }
+.psheet-grab { position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: rgba(0, 0, 0, .18); }
+.psheet-top h2 { margin: 0; font: 700 17px "Unbounded", -apple-system, system-ui, sans-serif; color: #111; }
+.psheet-done { position: absolute; right: 8px; top: 13px; height: 40px; padding: 0 12px; border: 0; background: none; font: 600 17px -apple-system, system-ui, sans-serif; color: #111; cursor: pointer; }
+.psheet-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 8px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.psheet-body p { color: #6a6a6a; font-size: 15px; line-height: 1.5; margin: 10px 0 8px; }
+.psheet-list { list-style: none; margin: 0; padding: 0; }
+.psheet-list li { display: flex; align-items: center; gap: 12px; padding: 6px 0; overflow-wrap: anywhere; font-size: 15px; }
+.psheet-list li + li { border-top: 1px solid rgba(0, 0, 0, .05); }
+.psheet-list img { width: 44px; height: 44px; flex: none; object-fit: contain; }
+.psheet-list a { color: #111; text-decoration: none; }
+html.psheet-on body { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .psheet, .psheet-dim { transition-duration: .01s; } }
