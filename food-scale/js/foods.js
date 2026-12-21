@@ -4,7 +4,7 @@
 // How columns are decided (agreed with Cecilia, Dec 2026 — generous on purpose, to encourage eating):
 //   5 Super healthy: any real, whole food (fruit, vegetables, eggs, fish, meat, beans, nuts, plain yogurt, milk, whole grains)
 //   4 Healthy:       good everyday foods that are plainer or saltier (cheese, rice, pasta, bread)
-//   3 Moderate:      real food with something extra added (fried, salty or sweetened)
+//   3 Okay:          real food with something extra added (fried, salty or sweetened)
 //   2 Sometimes:     sugary, fried or fast food with a real food a kid can name inside (apple pie, lemonade, fries)
 //   1 Treat:         sugary with no real food a kid can name (cake, soda, Froot Loops). Flour doesn't count.
 // Types of the same food: homemade from real ingredients = one column up; from a box = usual column;
@@ -22,7 +22,7 @@
 window.FOOD_COLUMNS = [
   { n: 1, name: 'Treat' },
   { n: 2, name: 'Sometimes' },
-  { n: 3, name: 'Moderate' },
+  { n: 3, name: 'Okay' },
   { n: 4, name: 'Healthy' },
   { n: 5, name: 'Super healthy' },
 ];
