@@ -524,7 +524,7 @@ html[data-theme="lavender"] { background: #e4e9ff; } html[data-theme="lavender"]
 .settings-menu .menu-item.phone-only { display: none; }
 @media (max-width: 600px) { .settings-menu .menu-item.phone-only { display: flex; } }
 .mi { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-#sound[aria-pressed="true"] .mi-off, #sound[aria-pressed="false"] .mi-on { display: none; }
+.menu-item[aria-pressed="true"] .mi-off, .menu-item[aria-pressed="false"] .mi-on { display: none; } /* Sound, Read aloud, Names: an "off" icon too */
 
 /* Material try-outs for the toast and Settings menu (html[data-mat], see material-options.html). */
 html[data-mat] .settings-menu { border: .5px solid transparent; }
