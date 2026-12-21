@@ -327,3 +327,17 @@ window.FOODS.forEach(f => { const s = SIDES[f.id] || []; f.good = s[0] || f.why;
 // Foods still waiting for a good photo stay out of the game until they have a sticker.
 const NO_PHOTO_YET = ['string-cheese', 'tomato-egg'];
 window.FOODS = window.FOODS.filter(f => !NO_PHOTO_YET.includes(f.id));
+
+// Picture ingredients (Cecilia, 20 Dec 2026): a small corner badge on the wheel showing what was added or done to a
+// food: S sugar added, F fried in oil, L lots of salt, W white flour or white rice (the outside of the grain taken off).
+// Only on look-alikes whose photos are almost the same as a healthier twin (Cecilia: "only where the foods are
+// pretty much identical"). Twins: burgers, nuggets, fries, bread, rice, pasta,
+// fruit snacks, ice pops, waffles, yogurt.
+// X fast food (a restaurant, Cecilia 20 Dec 2026): used alone on fast food, since that's why it's less healthy.
+// Foods that are less healthy for other reasons (frozen nuggets) keep the oil and salt pictures.
+window.FOOD_ADDS = { 'burger-mcdonalds': 'X', 'nuggets-frozen': 'FL', 'nuggets-mcdonalds': 'X', 'mcdonalds-fries': 'X',
+  'bread-white': 'W', 'white-rice': 'W', 'pasta-plain': 'W', 'fruit-snacks': 'S', 'ice-pop': 'S', 'waffles': 'SW', 'yogurt-fruit': 'S',
+  // ...and the healthier twin gets one too (Cecilia: "badge both"), showing what it's made from:
+  // G whole grain (brown wheat), H made at home (a house), R only real fruit (an apple), M just milk (a milk bottle).
+  'burger-homemade': 'H', 'nuggets-homemade': 'H', 'oven-fries': 'H', 'bread-wheat': 'G', 'brown-rice': 'G',
+  'pasta-whole-wheat': 'G', 'waffles-protein': 'G', 'fruit-snacks-pure': 'R', 'fruit-pop': 'R', 'yogurt-plain': 'M' };

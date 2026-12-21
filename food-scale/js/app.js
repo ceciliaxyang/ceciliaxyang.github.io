@@ -79,11 +79,26 @@
   });
   const bodyOf = n => board.querySelector(`.col[data-n="${n}"] .col-body`);
 
+  // Picture ingredients: a small corner badge of what was added or done to a food (sugar, frying, salt, white flour)
+  const ADD_ICON = {
+    S: '<svg viewBox="0 0 28 28"><g transform="translate(14 14) scale(.86) translate(-14 -15.5)"><path d="M2.5 23C5 15 9.5 8 14 8s9 7 11.5 15z" fill="#f2f5f8" stroke="#8794a1" stroke-width="1.8" stroke-linejoin="round"/><g fill="#9aa6b2"><rect x="12" y="12" width="2.4" height="2.4" transform="rotate(20 12 12)"/><rect x="9" y="17" width="2.4" height="2.4" transform="rotate(40 9 17)"/><rect x="16" y="16" width="2.4" height="2.4" transform="rotate(10 16 16)"/></g></g></svg>', // a pile of sugar
+    F: '<svg viewBox="0 0 28 28"><path d="M14 3.5c4.2 6 7.2 9.6 7.2 13.2a7.2 7.2 0 0 1-14.4 0c0-3.6 3-7.2 7.2-13.2z" fill="#f3c74a" stroke="#a87b00" stroke-width="2"/><path d="M10.8 17.5a3.2 3.2 0 0 0 3.2 3.2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    L: '<svg viewBox="0 0 28 28"><path d="M8.5 11h11l-1.2 13.5h-8.6z" fill="#e9eef3" stroke="#5f6b78" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 11c0-4.2 2.2-6.5 5.5-6.5s5.5 2.3 5.5 6.5z" fill="#c3ccd6" stroke="#5f6b78" stroke-width="2"/><circle cx="12.3" cy="8" r="1.1" fill="#5f6b78"/><circle cx="15.7" cy="8" r="1.1" fill="#5f6b78"/></svg>',
+    W: '<svg viewBox="0 0 28 28"><g transform="translate(14 14) scale(.9) translate(-14 -16)"><path d="M14 26V8" stroke="#8794a1" stroke-width="2.4"/><g fill="#eef1f4" stroke="#8794a1" stroke-width="1.6"><ellipse cx="11" cy="10" rx="2.8" ry="4" transform="rotate(-25 11 10)"/><ellipse cx="17" cy="10" rx="2.8" ry="4" transform="rotate(25 17 10)"/><ellipse cx="11" cy="16" rx="2.8" ry="4" transform="rotate(-25 11 16)"/><ellipse cx="17" cy="16" rx="2.8" ry="4" transform="rotate(25 17 16)"/></g></g></svg>', // pale wheat: white flour or white rice
+    // The healthier twin's badge: what it is made from, instead of what was added
+    G: '<svg viewBox="0 0 28 28"><g transform="translate(14 14) scale(.9) translate(-14 -16)"><path d="M14 26V8" stroke="#8a5a14" stroke-width="2.4"/><g fill="#d9a441" stroke="#8a5a14" stroke-width="1.4"><ellipse cx="11" cy="10" rx="2.8" ry="4" transform="rotate(-25 11 10)"/><ellipse cx="17" cy="10" rx="2.8" ry="4" transform="rotate(25 17 10)"/><ellipse cx="11" cy="16" rx="2.8" ry="4" transform="rotate(-25 11 16)"/><ellipse cx="17" cy="16" rx="2.8" ry="4" transform="rotate(25 17 16)"/></g></g></svg>', // brown wheat: whole grain
+    X: '<svg viewBox="0 0 28 28"><rect x="5" y="12" width="18" height="12" fill="#fff" stroke="#8a1f1f" stroke-width="2"/><path d="M3.5 12.5L5.5 5h17l2 7.5z" fill="#e24b4a" stroke="#8a1f1f" stroke-width="2" stroke-linejoin="round"/><path d="M10 5l-.6 7.5M14 5v7.5M18 5l.6 7.5" stroke="#fff" stroke-width="2"/><rect x="11.5" y="16.5" width="5" height="7.5" fill="#8a1f1f"/></svg>', // a restaurant: fast food
+    H: '<svg viewBox="0 0 28 28"><path d="M3.5 14L14 4.5 24.5 14H21.5V24h-15V14z" fill="#c0dd97" stroke="#3b6d11" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 14L14 4.5 24.5 14" fill="none" stroke="#3b6d11" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="11.8" y="16.5" width="4.6" height="7.5" fill="#3b6d11"/></svg>', // a house: made at home
+    R: '<svg viewBox="0 0 28 28"><path d="M14 9c-2-2.2-6.5-2.4-8.5 1-2.2 3.8-.6 10 2.6 13 1.8 1.6 3.6 1.4 5.9.4 2.3 1 4.1 1.2 5.9-.4 3.2-3 4.8-9.2 2.6-13-2-3.4-6.5-3.2-8.5-1z" fill="#e24b4a" stroke="#8a1f1f" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 9c0-2.5.6-4.2 2-5.5" stroke="#6b4a1c" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M15 6.5c2.5-2.2 5.5-1.8 6.5-1-1.5 2.2-4.2 2.6-6.5 1z" fill="#7cb342" stroke="#3b6d11" stroke-width="1"/></svg>', // an apple: only real fruit
+    M: '<svg viewBox="0 0 28 28"><path d="M10 3.5h8v3l2.5 4v13.5c0 .8-.7 1.5-1.5 1.5H9c-.8 0-1.5-.7-1.5-1.5V10.5l2.5-4z" fill="#fff" stroke="#185fa5" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 14h13v6h-13z" fill="#85b7eb"/><path d="M10 6.5h8" stroke="#185fa5" stroke-width="1.6"/></svg>', // a milk bottle: just milk
+  };
   function sticker(food, label, pop) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'food' + (pop ? ' pop' : ''); b.dataset.id = food.id;
     b.setAttribute('aria-label', `${food.name}${food.type ? ', ' + food.type : ''}. ${label}`);
     b.appendChild(picture(food));
+    const adds = (window.FOOD_ADDS || {})[food.id];
+    if (adds) { const k = document.createElement('i'); k.className = 'adds'; k.setAttribute('aria-hidden', 'true'); k.innerHTML = [...adds].map(c => ADD_ICON[c]).join(''); b.appendChild(k); }
     const name = document.createElement('span'); name.textContent = food.name; b.appendChild(name);
     if (food.type) { const t = document.createElement('small'); t.textContent = food.type; b.appendChild(t); }
     return b;
@@ -377,7 +392,6 @@
     pop.onclick = e => { if (e.target === pop) close(); };
     pop.querySelector('.scores-close').focus();
   }
-  $('scores-btn').onclick = () => { openSettings(false); showScores(0, true); };
   // Tapping the points opens the leaderboard, showing where this game's score would rank.
   const scoreEl = $('score'); scoreEl.tabIndex = 0;
   scoreEl.onclick = () => showScores(0, true);
@@ -464,7 +478,7 @@
     t.append(right ? ` ${food.why}` : ` ${wrongWhy(food, n)}`);
     toast.appendChild(t);
     if (won) { const p = document.createElement('em'); p.className = 'pts'; p.innerHTML = `<span class="score-star" aria-hidden="true">★</span>+${won}`; toast.appendChild(p); } // points sit at the right end
-    toast.hidden = false; void toast.offsetWidth; toast.classList.add('in');
+    fitToast(); toast.hidden = false; void toast.offsetWidth; toast.classList.add('in');
     if (swap) toast.animate([{ transform: 'translate(-50%, 22px) scale(.94)', opacity: 0 }, { transform: 'translate(-50%, -3px) scale(1.015)', opacity: 1, offset: .65 }, { transform: 'translate(-50%, 0) scale(1)', opacity: 1 }],
       { duration: 420, delay: 70, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'backwards' }); // a little bounce as it lands
     clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, right ? 3500 : 9000);
@@ -622,11 +636,12 @@
     // A finger that lands while the wheel is still turning only catches the wheel: it never picks up or taps a food.
     const caught = !!anim; if (caught) e.wheelCaught = true;
     stopSpin();
-    spin = { x: e.clientX, y: e.clientY, pid: e.pointerId, rot0: rot, on: false, last: e.clientX, t: performance.now(), t0: performance.now(), v: 0, caught, onFood: !caught && !!e.target.closest('.food') };
+    spin = { x: e.clientX, y: e.clientY, pid: e.pointerId, rot0: rot, on: false, last: side ? e.clientY : e.clientX, t: performance.now(), t0: performance.now(), v: 0, caught, onFood: !caught && !!e.target.closest('.food') };
   });
   window.addEventListener('pointermove', e => {
     if (!spin || e.pointerId !== spin.pid) return;
-    const dx = e.clientX - spin.x, dy = e.clientY - spin.y;
+    // dx runs along the wheel, dy away from it (towards the columns). The side wheel turns with up and down.
+    const dx = side ? e.clientY - spin.y : e.clientX - spin.x, dy = side ? e.clientX - spin.x : e.clientY - spin.y;
     if (!spin.on) {
       const phone = innerWidth < 600;
       if (Math.hypot(dx, dy) < (spin.onFood ? (phone ? 14 : 12) : 8)) return;
@@ -638,7 +653,8 @@
       spin.on = true; drag = null;
     }
     const now = performance.now(), dt = Math.max(1, now - spin.t);
-    spin.v = 0.7 * spin.v + 0.3 * ((e.clientX - spin.last) / dt); spin.last = e.clientX; spin.t = now;
+    const along = side ? e.clientY : e.clientX;
+    spin.v = 0.7 * spin.v + 0.3 * ((along - spin.last) / dt); spin.last = along; spin.t = now;
     rot = spin.rot0 - dx / wheelGeo.r; layoutWheel();
     e.preventDefault();
   }, { capture: true, passive: false });
@@ -723,11 +739,22 @@
   // Switched on in Settings (or with ?wheel). It spins round and round with no end; the food at the top is a bit
   // bigger. The wheel is cut out as a circle, and runs off the bottom of the screen.
   let rot = 0, anim = 0, wheelGeo = { r: 300, step: .25 };
+  // A phone held sideways: the wheel stands on the right edge instead, turning up and down, so the columns get
+  // the whole height of the short screen.
+  const sideMQ = matchMedia('(orientation: landscape) and (max-height: 560px)');
+  let side = sideMQ.matches;
+  document.documentElement.classList.toggle('wheel-side', side);
+  sideMQ.addEventListener?.('change', () => {
+    side = sideMQ.matches; document.documentElement.classList.toggle('wheel-side', side);
+    stopSpin(); rot = 0; wheelGeo.bunched = false; pileW = 0;
+    if (wheel) { render(); fitWheel(); } lapCols();
+  });
   const TAU = Math.PI * 2, wrap = a => a - TAU * Math.floor((a + Math.PI) / TAU); // an angle, kept between -half and +half a turn
   const wheelItems = () => [...pileEl.querySelectorAll('.food')];
   function wheelSize() {
-    const W = pileEl.clientWidth || innerWidth, phone = innerWidth < 600;
-    const R = Math.max(300, Math.min(W * 0.8, 760)), r = R - (phone ? 58 : 66), gap = phone ? 76 : 104;
+    const W = pileEl.clientWidth || innerWidth, phone = innerWidth < 600 || side;
+    const L = side ? (pileEl.clientHeight || innerHeight) : W; // how long the wheel's visible edge is
+    const R = Math.max(300, Math.min(L * 0.8, 760)), r = R - (phone ? 58 : 66), gap = side ? 100 : phone ? 76 : 104; // side: each food's name sits under it, so more room
     return { W, R, r, slots: Math.max(6, Math.floor(TAU * r / gap)) }; // slots: how many foods fill the rim
   }
   function layoutWheel() {
@@ -743,21 +770,22 @@
     const slot = Math.round(rot / step); // a soft tick each time a food passes the middle
     if (wheelSlot !== null && slot !== wheelSlot && (spin?.on || anim)) wheelTick();
     wheelSlot = slot;
-    pileEl.style.clipPath = `circle(${R + 28}px at 50% ${top + R}px)`;
+    const H = pileEl.clientHeight; // side wheel: its centre sits off the right edge, level with the middle
+    pileEl.style.clipPath = side ? `circle(${R + 28}px at ${top + R}px 50%)` : `circle(${R + 28}px at 50% ${top + R}px)`;
     let disc = pileEl.querySelector('.wheel-disc');
     if (!disc) { disc = document.createElement('div'); disc.className = 'wheel-disc'; disc.setAttribute('aria-hidden', 'true'); pileEl.appendChild(disc); }
     disc.style.width = disc.style.height = 2 * R + 'px';
-    disc.style.transform = `translate(${W / 2 - R}px, ${top}px) rotate(${-rot}rad)`;
+    disc.style.transform = side ? `translate(${top}px, ${H / 2 - R}px) rotate(${-rot}rad)` : `translate(${W / 2 - R}px, ${top}px) rotate(${-rot}rad)`;
     items.forEach((el, i) => {
       const k = i >= gap.from && i !== gap.last ? i + gap.amt : i; // while closing a gap, later foods start one place further on
       const a = bunched ? k * step - rot : wrap(k * step - rot), w = el.offsetWidth;
-      const x = W / 2 + r * Math.sin(a), y = top + R - r * Math.cos(a);
+      const x = side ? top + R - r * Math.cos(a) : W / 2 + r * Math.sin(a), y = side ? H / 2 + r * Math.sin(a) : top + R - r * Math.cos(a);
       const s = 1 + 0.14 * Math.max(0, 1 - Math.abs(a) / step);
       el.style.transformOrigin = `50% ${w / 2}px`;
-      el.style.transform = `translate(${x - w / 2}px, ${y - w / 2}px) rotate(${a}rad)`;
+      el.style.transform = side ? `translate(${x - w / 2}px, ${y - w / 2}px)` : `translate(${x - w / 2}px, ${y - w / 2}px) rotate(${a}rad)`; // side: foods stay upright
       el.style.setProperty('--s', s); // only the picture grows at the top; every name stays the same size
       el.style.visibility = Math.abs(a) > 1.7 ? 'hidden' : ''; // the bottom half is off screen anyway
-      arcName(el, r, w);
+      if (!side) arcName(el, r, w);
     });
   }
   // On the wheel, each food's name curves along the circle, like writing round the rim of a plate.
@@ -888,11 +916,11 @@
     if (!on) try { speechSynthesis.cancel(); } catch (e) {}
   }
   setSpeak(speakOn, true);
-  $('speak-btn').onclick = () => { setSpeak(!speakOn); if (speakOn) { spoke = { id: null, at: 0 }; playClip('_on', () => speakText('Read aloud is on')); } };
+  $('speak-btn').onclick = () => { setSpeak(!speakOn); if (speakOn) { spoke = { id: null, at: 0 }; playClip('_on', () => speakText("Read aloud is on. When you tap a food, I'll say its name.")); } };
   // A column that is getting full squeezes its stickers together so more fit on screen: each row slides up over
   // the one above, just enough to fit, but always leaving at least 46px of every sticker showing to tap.
   function lapCols() {
-    const bottom = innerHeight - (wheel ? tray.offsetHeight * 0.55 : tray.offsetHeight);
+    const bottom = innerHeight - (wheel && side ? 12 : wheel ? tray.offsetHeight * 0.55 : tray.offsetHeight);
     COLS.forEach(c => {
       const body = bodyOf(c.n), items = [...body.children];
       items.forEach(el => el.style.marginTop = '');
@@ -929,7 +957,7 @@
   // The wheel is laid out from the pile's width, so whenever that width changes (rotating the iPad, the app
   // window settling at launch, Split View), lay it out again: otherwise it stays centred on the old width.
   let pileW = 0;
-  new ResizeObserver(() => { if (!wheel || pileEl.clientWidth === pileW) return; pileW = pileEl.clientWidth; fitWheel(); }).observe(pileEl);
+  new ResizeObserver(() => { const k = pileEl.clientWidth + 'x' + pileEl.clientHeight; if (!wheel || k === pileW) return; pileW = k; fitWheel(); }).observe(pileEl);
   addEventListener('resize', () => { lapCols(); if (wheel) fitWheel(); }); // a bigger screen holds a bigger wheel
   // When the screen changes size (turning the phone), the wheel holds a different number of foods. Fill it up, or take
   // the extras off, so foods never bunch up on top of each other after turning back upright.
@@ -951,6 +979,10 @@
   // Keep the page clear of the bottom sheet, however tall it is.
   const fit = () => document.body.style.setProperty('--tray', tray.offsetHeight + 'px');
   new ResizeObserver(fit).observe(tray);
+  // Toasts line up with the five columns: same left and right edges.
+  const fitToast = () => { const r = board.getBoundingClientRect(); if (!r.width) return; const st = document.documentElement.style;
+    st.setProperty('--board-w', r.width + 'px'); st.setProperty('--board-c', (r.left + r.width / 2) + 'px'); };
+  new ResizeObserver(fitToast).observe(board); addEventListener('resize', fitToast);
 
   refill(); save();
   if (wheel) { refill(); save(); }

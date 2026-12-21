@@ -80,6 +80,7 @@ window.PHOTO_PICKS = {
   'sushi': 'Maki Sushi (26478758172).jpg',
   'dumplings': { url: "https://images.unsplash.com/photo-1716834092803-08c8dca5226f?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=800&q=80&fm=jpg&fit=max", page: "https://unsplash.com/photos/a-bowl-of-dumplings-with-a-sprig-of-parsley-_km-WzDKkJQ", title: "Photo by David Foodphototasty on Unsplash" },
   'strawberries': 'Perfect strawberry (3613641379).jpg',
+  // chocolate-milk: cropped to just the glass, with the pouring stream painted out, so no hand shows (20 Dec 2026).
   'chocolate-milk': { url: "https://images.unsplash.com/photo-1553909489-ec2175ef3f52?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&ixlib=rb-4.1.0&w=800&q=80&fm=jpg&fit=max", page: "https://unsplash.com/photos/person-pouring-milk-into-chocolate-filled-glass-cup-53knZ_O2oxI", title: "Photo by Mae Mu on Unsplash" },
   'burger-homemade': 'NCI Visuals Food Hamburger.jpg',
   'cupcake': { url: "https://images.unsplash.com/photo-1652284918100-1fd4a60e7356?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=800&q=80&fm=jpg&fit=max", page: "https://unsplash.com/photos/a-cupcake-with-chocolate-frosting-and-candy-on-top-1R7Oevq7AEU", title: "Photo by Skyler Ewing on Unsplash" },

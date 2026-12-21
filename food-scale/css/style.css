@@ -632,3 +632,55 @@ html[data-mat] .toast { transition: none; } /* option previews: show the toast s
 .psheet-list a { color: #111; text-decoration: none; }
 html.psheet-on body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .psheet, .psheet-dim { transition-duration: .01s; } }
+.settings-menu .menu-div.phone-only { display: none; }
+@media (max-width: 600px) { .settings-menu .menu-div.phone-only { display: block; } }
+
+/* A phone held sideways: the food wheel stands on the right edge and turns up and down, so the five columns
+   get the whole height of the short screen. Foods stay upright, with their names under them. */
+html.wheel-side { --side: calc(176px + env(safe-area-inset-right, 0px)); }
+html.wheel-side body { padding: calc(14px + env(safe-area-inset-top)) calc(var(--side) + 8px) 12px calc(16px + env(safe-area-inset-left)); }
+html.wheel-side .top { margin-bottom: 12px; }
+html.wheel-side h1 { font-size: 26px; line-height: 32px; letter-spacing: -.7px; }
+html.wheel-side .col { min-height: 0; }
+html.wheel-side .col-head { padding: 8px 2px 4px; }
+html.wheel-side .col-num { width: 26px; height: 26px; font-size: 14px; margin-bottom: 4px; }
+html.wheel-side.wheel-on .col-body { padding-bottom: 12px; }
+html.wheel-side .tray.wheel { left: auto; top: 0; right: 0; bottom: 0; width: var(--side); padding: 0; }
+html.wheel-side .tray.wheel .pile { height: 100%; margin: 0; }
+html.wheel-side .tray.wheel .pile .food, html.wheel-side .tray.wheel .pile .more { width: 72px; }
+html.wheel-side .tray.wheel .pile .more .plus { width: 48px; height: 48px; margin-top: 12px; }
+html.wheel-side .tray.wheel .wheel-disc { box-shadow: -2px 0 22px rgba(0, 0, 0, .1); }
+html.wheel-side .tray.wheel.over .wheel-disc { box-shadow: 0 0 0 2px var(--text), -2px 0 22px rgba(0, 0, 0, .1); }
+html.wheel-side .tray.wheel .pile .food > span, html.wheel-side .tray.wheel .pile .food > small { opacity: 1; }
+html.wheel-side .tray.wheel .food svg.arc { display: none; }
+
+/* Every toast is the same size, whatever it says: as wide as the five columns, and tall enough for the longest message.
+   Short messages sit in the middle of the same box. */
+.toast { width: var(--board-w, min(520px, calc(100vw - 24px))); left: var(--board-c, 50%); max-width: none; min-height: 84px; } /* exactly as wide as the five columns */
+.toast > span { flex: 1; min-width: 0; }
+@media (max-width: 600px) { .toast { min-height: 92px; } } /* a very narrow screen may still grow it */
+
+/* Points in the toast: just a star and the number, no pill, so they don't look like a button */
+.toast > .pts, html[data-mat] .toast > .pts, html[data-mat^="w-"] .toast > .pts { background: none; box-shadow: none; padding: 0 4px 0 0; height: auto; }
+
+/* Picture ingredients: a small white badge in the food's top-right corner, one little picture per thing added
+   (sugar, oil, salt, white flour), or what the healthier twin is made from. On the wheel and in the columns. */
+.food { position: relative; }
+.food .adds { position: absolute; top: 2px; right: 6px; z-index: 2; display: flex; gap: 1px; padding: 3px; border-radius: 99px; background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.12); pointer-events: none; font-style: normal; }
+.food .adds svg { width: 22px; height: 22px; display: block; }
+.tray.wheel .pile .food .adds { top: calc(2px - (var(--s, 1) - 1) * 40px); }
+@media (max-width: 600px) { .food .adds svg { width: 18px; height: 18px; } .food .adds { padding: 2px; right: 2px; } }
+html.wheel-side .food .adds svg { width: 18px; height: 18px; }
+.board .food .adds { top: 0; right: 0; padding: 2px; } /* in the columns too (Cecilia), a little smaller */
+.board .food .adds svg { width: 16px; height: 16px; }
+@media (min-width: 900px) { .board .food .adds svg { width: 20px; height: 20px; } }
+/* Badge: more room around the little pictures (Cecilia) */
+.food .adds { padding: 5px; gap: 3px; }
+@media (max-width: 600px) { .food .adds { padding: 4px; gap: 2px; } }
+.board .food .adds { padding: 4px; gap: 2px; }
+/* In the columns, stickers overlap when a column fills up, so a badge in the very corner can land on the food
+   above. Tuck it in onto its own food instead. */
+.board .food .adds { top: 16%; right: 6%; }
+/* Badges on the wheel only, not on sorted foods in the columns (Cecilia, 20 Dec 2026) */
+.board .food .adds { display: none; }
