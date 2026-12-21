@@ -654,11 +654,11 @@ html.wheel-side .tray.wheel.over .wheel-disc { box-shadow: 0 0 0 2px var(--text)
 html.wheel-side .tray.wheel .pile .food > span, html.wheel-side .tray.wheel .pile .food > small { opacity: 1; }
 html.wheel-side .tray.wheel .food svg.arc { display: none; }
 
-/* Every toast is the same size, whatever it says: as wide as the five columns, and tall enough for the longest message.
+/* Every toast is the same size, whatever it says: as wide as the five columns, and just tall enough for the longest message (no taller: Cecilia, 20 Dec 2026).
    Short messages sit in the middle of the same box. */
-.toast { width: var(--board-w, min(520px, calc(100vw - 24px))); left: var(--board-c, 50%); max-width: none; min-height: 84px; } /* exactly as wide as the five columns */
+.toast { width: var(--board-w, min(520px, calc(100vw - 24px))); left: var(--board-c, 50%); max-width: none; min-height: 69px; } /* exactly as wide as the five columns */
 .toast > span { flex: 1; min-width: 0; }
-@media (max-width: 600px) { .toast { min-height: 92px; } } /* a very narrow screen may still grow it */
+@media (max-width: 600px) { .toast { min-height: 71px; } } /* a very narrow screen may still grow it */
 
 /* Points in the toast: just a star and the number, no pill, so they don't look like a button */
 .toast > .pts, html[data-mat] .toast > .pts, html[data-mat^="w-"] .toast > .pts { background: none; box-shadow: none; padding: 0 4px 0 0; height: auto; }
