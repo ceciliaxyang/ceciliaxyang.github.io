@@ -1245,8 +1245,13 @@
     });
     // last: the word glides into the title while the screen behind it fades away
     const end = 2500 + order.length * 70 + 500;
+    // Line up the baselines, not the box tops: the title's line is taller than its letters, so matching tops
+    // left the word too high and it jumped down when the real title appeared.
+    const hm = document.createElement('span'); hm.style.cssText = 'display:inline-block;width:0;height:0'; h1.prepend(hm);
+    const hBase = hm.getBoundingClientRect().bottom; hm.remove();
     const hr = h1.getBoundingClientRect(), now = word.getBoundingClientRect(), sc = hr.width / now.width;
-    const glide = word.animate([{ transform: 'none' }, { transform: `translate(${hr.left - now.left}px, ${hr.top - now.top}px) scale(${sc})` }],
+    const ty = hBase - now.top - sc * (base - now.top);
+    const glide = word.animate([{ transform: 'none' }, { transform: `translate(${hr.left - now.left}px, ${ty}px) scale(${sc})` }],
       { duration: 620, delay: end, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'forwards' });
     anims.push(glide, ov.animate([{ backgroundColor: getComputedStyle(ov).backgroundColor }, { backgroundColor: 'transparent' }], { duration: 520, delay: end + 120, fill: 'forwards' }));
     if (DEBUG) { anims.forEach(a => a.persist && a.persist()); window.__intro = { anims, total: end + 660 }; } // keep every step, so it can scrub back

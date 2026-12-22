@@ -737,10 +737,30 @@ html.intro-on h1 { visibility: hidden; }
 .psheet-done:hover { opacity: .85; }
 .psheet-done:active { transform: scale(.96); }
 .psheet-done:focus-visible { outline: 2px solid #222; outline-offset: 3px; }
-/* Tricky foods on phones: a full-screen sheet, no grabber, just the Done button (Cecilia, 21 Dec 2026) */
-@media (max-width: 600px) {
+/* Tricky foods on phones, upright or sideways: a full-screen sheet, no grabber, just the Done button (Cecilia, 21-22 Dec 2026) */
+@media (max-width: 600px), (orientation: landscape) and (max-height: 520px) {
   .psheet-tricky .psheet { top: 0; border-radius: 0; box-shadow: none; }
   .psheet-tricky .psheet-grab { display: none; }
   .psheet-tricky .psheet-top { height: calc(env(safe-area-inset-top, 0px) + 56px); padding: env(safe-area-inset-top, 0px) 16px 0; cursor: default; }
   .psheet-tricky .psheet-done { top: calc(env(safe-area-inset-top, 0px) + 10px); }
+}
+/* sideways: the whole width too, clear of the notch on either side */
+@media (orientation: landscape) and (max-height: 520px) {
+  .psheet-tricky .psheet { max-width: none; }
+  .psheet-tricky .psheet-done { right: max(8px, env(safe-area-inset-right, 0px)); }
+  .psheet-tricky .psheet-body { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Food card on a phone held sideways: too short for the tall card, so the picture sits on the left and the words and
+   button on the right, with a clear gap above and below (Cecilia, 22 Dec 2026). If a long reason still doesn't fit, the card scrolls
+   inside itself instead of touching the edges. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .sheet-wrap { padding: max(16px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px)); }
+  .sheet { width: min(100%, 620px); max-height: 100%; overflow-y: auto; display: grid; grid-template-columns: 180px 1fr; column-gap: 28px; align-items: start;
+    padding: 24px 28px; border-radius: 32px; text-align: left; }
+  .sheet > * { grid-column: 2; }
+  .sheet img, .sheet .blob { grid-column: 1; grid-row: 1 / span 7; align-self: center; width: 180px; height: 180px; margin: 0; }
+  .sheet .badge { justify-self: start; margin: 0 0 8px; }
+  .sheet h2, .verdict { margin-top: 0; }
+  .why { margin: 10px 0 18px; text-wrap: pretty; }
 }

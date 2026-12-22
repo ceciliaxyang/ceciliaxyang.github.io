@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App icon ideas, round 3</title>
+<style>
+@font-face { font-family: Unbounded; src: url(../fonts/unbounded-latin.woff2) format('woff2'); font-weight: 200 900; }
+body{margin:0;background:#f3efe6;font:15px -apple-system,system-ui,sans-serif;padding:24px;color:#222}
+h1{font:700 22px Unbounded,system-ui;margin:0 0 4px}
+p.sub{margin:0 0 24px;color:#666}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card b{display:block;font:700 15px Unbounded,system-ui;margin-bottom:2px}
+.card small{display:block;color:#777;margin-bottom:14px;min-height:36px}
+.sizes{display:flex;align-items:end;gap:16px}
+canvas{border-radius:22.5%;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.big{width:180px;height:180px}.mid{width:60px;height:60px}.small{width:29px;height:29px}
+.phones{display:flex;flex-wrap:wrap;gap:20px}.phone{margin-top:14px;background:linear-gradient(160deg,#7fa7d9,#c99bd6);border-radius:36px;padding:28px 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 14px;max-width:420px}
+.phone:last-child div{color:#333;text-shadow:none}.phone div{text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.phone canvas{width:64px;height:64px;display:block;margin:0 auto 6px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.phone .other{width:64px;height:64px;border-radius:22.5%;margin:0 auto 6px;background:rgba(255,255,255,.35)}
+</style>
+</head>
+<body>
+<h1>Food Sort · icon ideas that read when small</h1>
+<p class="sub">Each one big, at home-screen size and at Settings size. The phones at the bottom show them on dark, bright and light wallpapers.</p>
+<div class="grid" id="grid"></div>
+<h1 style="margin-top:34px">On different wallpapers</h1><div class="phones"><div class="phone" id="phone" style="background:linear-gradient(160deg,#1d1b2e,#45365e)"></div><div class="phone" style="background:linear-gradient(160deg,#ff9a76,#ff6fa5 55%,#7b6cff)"></div><div class="phone" style="background:linear-gradient(160deg,#eef2f6,#fdfcf9)"></div></div>
+<script>
+// Draws app-icon ideas (1024 × 1024) from the game's own stickers, colours and font.
+// ?save=<key> posts that one to stickers/zz-icon.webp through serve.py.
+const C = { cream: '#fbf4e6', c: ['#ffc4c0', '#ffd6b0', '#ffe99a', '#d9f0a8', '#b4e6a6'], ink: ['#9a1f17', '#8a4300', '#6e5600', '#4a6400', '#1f6114'] };
+const cache = {};
+const trim = img => {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data; let l = c.width, t = c.height, r = 0, b = 0;
+  for (let y = 0; y < c.height; y++) for (let X = 0; X < c.width; X++) if (d[(y * c.width + X) * 4 + 3] > 20) { if (X < l) l = X; if (X > r) r = X; if (y < t) t = y; if (y > b) b = y; }
+  const o = document.createElement('canvas'); o.width = r - l + 1; o.height = b - t + 1;
+  o.getContext('2d').drawImage(c, l, t, o.width, o.height, 0, 0, o.width, o.height); return o;
+};
+const load = id => cache[id] ||= new Promise(r => { const i = new Image(); i.onload = () => r(trim(i)); i.src = `../stickers/${id}.webp`; });
+async function sticker(x, id, cx, cy, s, deg = 0, shadow = true) {
+  const img = await load(id); x.save(); x.translate(cx, cy); x.rotate(deg * Math.PI / 180);
+  if (shadow) { x.shadowColor = 'rgba(80,50,10,.2)'; x.shadowBlur = 26; x.shadowOffsetY = 12; }
+  const k = s / Math.max(img.width, img.height), w = img.width * k, h = img.height * k;
+  x.drawImage(img, -w / 2, -h / 2, w, h); x.restore();
+}
+function circle(x, cx, cy, r, fill) { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = fill; x.fill(); }
+function num(x, n, cx, cy, size, color) { x.fillStyle = color; x.font = `700 ${size}px Unbounded`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, cx, cy + size * .04); }
+function rrect(x, X, Y, w, h, r) { x.beginPath(); x.roundRect(X, Y, w, h, r); }
+
+const BOLD = ['#ff8a80', '#ffb36b', '#ffd84d', '#b5dd5c', '#6cc95a'];
+// A flat bar: plain colour, no shine or rim. stripes = five blocks instead of a blend; shadow = a soft drop under it
+function flatBar(x, { L = 102, Y = 740, W = 820, H = 180, caret = '#2f5d1f', stripes = false, shadow = 0 } = {}) {
+  const seg = W / 5;
+  if (shadow) { x.save(); x.shadowColor = `rgba(80,50,10,${shadow})`; x.shadowBlur = 24; x.shadowOffsetY = 10; rrect(x, L, Y, W, H, H / 2); x.fillStyle = BOLD[2]; x.fill(); x.restore(); }
+  x.save(); rrect(x, L, Y, W, H, H / 2); x.clip();
+  if (stripes) BOLD.forEach((col, i) => { x.fillStyle = col; x.fillRect(L + i * seg, Y, seg + 1, H); });
+  else { const c = x.createLinearGradient(L, 0, L + W, 0); BOLD.forEach((col, i) => c.addColorStop(i / 4, col)); x.fillStyle = c; x.fillRect(L, Y, W, H); }
+  x.restore();
+  const px = L + 4.5 * seg, t = H * .3; x.fillStyle = caret; x.lineJoin = 'round'; x.lineWidth = t * .35; x.strokeStyle = caret;
+  x.beginPath(); x.moveTo(px - t * .75, Y - t * 1.25); x.lineTo(px + t * .75, Y - t * 1.25); x.lineTo(px, Y - t * .35); x.closePath(); x.fill(); x.stroke();
+}
+const T = document.createElement("canvas").getContext("2d");
+// A cuter flat strawberry: plumper, fewer bigger seeds, round leaves. face: 'none' | 'happy' | 'sleepy'
+function cuteBerry(x, cx, cy, s, deg, { face = 'none', blush = false } = {}) {
+  const k = s / 600; x.save(); x.translate(cx, cy); x.rotate(deg * Math.PI / 180); x.scale(k, k);
+  const body = new Path2D(), w = 238, tip = 248, top = -165;
+  body.moveTo(0, tip); body.bezierCurveTo(-110, tip - 15, -w - 4, 110, -w, -40); body.bezierCurveTo(-w + 10, -150, -130, top - 22, 0, top);
+  body.bezierCurveTo(130, top - 22, w - 10, -150, w, -40); body.bezierCurveTo(w + 4, 110, 110, tip - 15, 0, tip); body.closePath();
+  x.fillStyle = '#f2403c'; x.fill(body);
+  x.save(); x.clip(body); x.fillStyle = '#e4363a'; x.beginPath(); x.ellipse(185, 60, 150, 270, -.3, 0, Math.PI * 2); x.fill(); x.restore();
+  // seeds: fewer and bigger, kept clear of the face
+  for (let row = 0; row < 6; row++) for (let col = -3; col <= 3; col++) {
+    const sx = col * 78 + (row % 2 ? 39 : 0), sy = -95 + row * 64;
+    if ((face !== 'none' || blush) && Math.abs(sx) < 150 && sy > -40 && sy < 110) continue;
+    let ok = true; for (const [dx, dy] of [[0, 0], [42, 0], [-42, 0], [0, 40], [0, -36]]) if (!T.isPointInPath(body, sx + dx, sy + dy)) ok = false;
+    if (!ok) continue;
+    x.save(); x.translate(sx, sy); x.rotate(sx / 800); x.fillStyle = '#ffe27a';
+    x.beginPath(); x.ellipse(0, 0, 9, 15, 0, 0, Math.PI * 2); x.fill(); x.restore();
+  }
+  // face
+  if (blush) { x.fillStyle = 'rgba(255,150,170,.75)'; for (const bx of [-118, 118]) { x.beginPath(); x.ellipse(bx, 60, 34, 20, 0, 0, Math.PI * 2); x.fill(); } }
+  x.fillStyle = x.strokeStyle = '#3a1414'; x.lineCap = 'round'; x.lineWidth = 13;
+  if (face === 'happy') {
+    for (const ex of [-72, 72]) { x.beginPath(); x.ellipse(ex, 18, 19, 25, 0, 0, Math.PI * 2); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(ex + 6, 8, 7, 0, Math.PI * 2); x.fill(); x.fillStyle = '#3a1414'; }
+    x.beginPath(); x.arc(0, 55, 24, .2 * Math.PI, .8 * Math.PI); x.stroke();
+  }
+  if (face === 'sleepy') {
+    for (const ex of [-72, 72]) { x.beginPath(); x.arc(ex, 12, 22, .15 * Math.PI, .85 * Math.PI); x.stroke(); }
+    x.beginPath(); x.arc(0, 50, 20, .2 * Math.PI, .8 * Math.PI); x.stroke();
+  }
+  // leaves: short, rounded, like a little hat
+  const leaves = [[-1.65, 120, 58], [-.85, 135, 62], [0, 105, 56], [.85, 135, 62], [1.65, 120, 58]];
+  for (const [i, [a, len, wid]] of leaves.entries()) {
+    const p = new Path2D(); p.moveTo(0, 0); p.bezierCurveTo(wid, len * .2, wid * .7, len, 0, len); p.bezierCurveTo(-wid * .7, len, -wid, len * .2, 0, 0);
+    x.save(); x.translate(0, top + 8); x.rotate(Math.PI - a); x.fillStyle = i % 2 ? '#2f9442' : '#45b356'; x.fill(p); x.restore();
+  }
+  // a short curled stem
+  x.strokeStyle = '#3d8f3f'; x.lineWidth = 28; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(0, top + 5); x.quadraticCurveTo(-10, top - 110, 50, top - 140); x.stroke();
+  x.restore();
+}
+const cream = x => { x.fillStyle = '#fbf4e6'; x.fillRect(0, 0, 1024, 1024); };
+// A berry whose face still reads when tiny: one knob for each part, so each idea is a mix of them.
+// eye: eye width (in the 600-wide drawing), gap: space between eyes, eyeY: how high, mouth: 'smile' | 'open' | 'none',
+// lw: smile line width, shine: white dot in each eye, seeds: rows of seeds kept (0 = none), cheek: size of pink cheeks
+function bigFace(x, cx, cy, s, deg, { eye = 30, gap = 84, eyeY = 10, mouth = 'smile', lw = 22, mw = 40, shine = false, seeds = 3, cheek = 0, body = '#f2403c', dark = '#e4363a', ink = '#3a1414', closed = false } = {}) {
+  const k = s / 600; x.save(); x.translate(cx, cy); x.rotate(deg * Math.PI / 180); x.scale(k, k);
+  const b = new Path2D(), w = 245, tip = 248, top = -165;
+  b.moveTo(0, tip); b.bezierCurveTo(-110, tip - 15, -w - 4, 110, -w, -40); b.bezierCurveTo(-w + 10, -150, -130, top - 22, 0, top);
+  b.bezierCurveTo(130, top - 22, w - 10, -150, w, -40); b.bezierCurveTo(w + 4, 110, 110, tip - 15, 0, tip); b.closePath();
+  x.fillStyle = body; x.fill(b);
+  if (dark) { x.save(); x.clip(b); x.fillStyle = dark; x.beginPath(); x.ellipse(195, 60, 140, 270, -.3, 0, Math.PI * 2); x.fill(); x.restore(); }
+  // seeds only on the outer edge and the bottom, never near the face
+  const rows = [[-95, -3, 3], [-31, -3, 3], [33, -3, 3], [97, -3, 3], [161, -2, 2]];
+  rows.forEach(([sy, a, z], r) => { if (r >= seeds && r < 4) return; if (!seeds) return;
+    for (let col = a; col <= z; col++) { const sx = col * 78 + (r % 2 ? 39 : 0);
+      if (Math.abs(sx) < gap + eye + 70) continue; // seeds only out at the sides, away from the face
+      let ok = true; for (const [dx, dy] of [[0, 0], [42, 0], [-42, 0], [0, 40], [0, -36]]) if (!T.isPointInPath(b, sx + dx, sy + dy)) ok = false;
+      if (!ok) continue; x.save(); x.translate(sx, sy); x.rotate(sx / 800); x.fillStyle = '#ffe27a'; x.beginPath(); x.ellipse(0, 0, 11, 17, 0, 0, Math.PI * 2); x.fill(); x.restore(); } });
+  if (cheek) { x.fillStyle = 'rgba(255,160,180,.9)'; for (const bx of [-gap - eye * .9, gap + eye * .9]) { x.beginPath(); x.arc(bx, eyeY + eye * 1.9, cheek * .8, 0, Math.PI * 2); x.fill(); } }
+  x.fillStyle = x.strokeStyle = ink; x.lineCap = 'round'; x.lineWidth = lw;
+  for (const ex of [-gap, gap]) {
+    if (closed) { x.beginPath(); x.arc(ex, eyeY + eye * .3, eye, 1.15 * Math.PI, 1.85 * Math.PI); x.stroke(); continue; }
+    x.beginPath(); x.ellipse(ex, eyeY, eye, eye * 1.3, 0, 0, Math.PI * 2); x.fill();
+    if (shine) { x.fillStyle = '#fff'; x.beginPath(); x.arc(ex + eye * .3, eyeY - eye * .4, eye * .36, 0, Math.PI * 2); x.fill(); x.fillStyle = ink; }
+  }
+  const my = eyeY + eye * 1.9;
+  if (mouth === 'smile') { x.beginPath(); x.arc(0, my - mw * .35, mw, .18 * Math.PI, .82 * Math.PI); x.stroke(); }
+  if (mouth === 'open') { x.beginPath(); x.moveTo(-mw, my - mw * .2); x.quadraticCurveTo(0, my - mw * .2 - 4, mw, my - mw * .2); x.quadraticCurveTo(mw * .9, my + mw * 1.1, 0, my + mw * 1.1); x.quadraticCurveTo(-mw * .9, my + mw * 1.1, -mw, my - mw * .2); x.fill();
+    x.save(); x.clip(); x.fillStyle = '#ff7f8e'; x.beginPath(); x.ellipse(0, my + mw * 1.05, mw * .62, mw * .42, 0, 0, Math.PI * 2); x.fill(); x.restore(); }
+  const leaves = [[-1.65, 125, 62], [-.85, 140, 66], [0, 108, 58], [.85, 140, 66], [1.65, 125, 62]];
+  for (const [i, [a, len, wid]] of leaves.entries()) { const p = new Path2D(); p.moveTo(0, 0); p.bezierCurveTo(wid, len * .2, wid * .7, len, 0, len); p.bezierCurveTo(-wid * .7, len, -wid, len * .2, 0, 0);
+    x.save(); x.translate(0, top + 8); x.rotate(Math.PI - a); x.fillStyle = i % 2 ? '#2f9442' : '#45b356'; x.fill(p); x.restore(); }
+  x.strokeStyle = '#3d8f3f'; x.lineWidth = 30; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, top + 5); x.quadraticCurveTo(-10, top - 110, 50, top - 140); x.stroke();
+  x.restore();
+}
+const fill = c => x => { x.fillStyle = c; x.fillRect(0, 0, 1024, 1024); };
+const OPTIONS = {
+  now: ['Now', 'Build 17, for comparison', async x => { cream(x); flatBar(x, { stripes: true }); cuteBerry(x, 512, 410, 640, -6, { face: 'happy', blush: true }); }],
+  a: ['Bigger face', 'Same layout; eyes twice as big, thick smile, no seeds near the face', async x => { cream(x); flatBar(x, { stripes: true }); bigFace(x, 512, 400, 660, -6, { eye: 40, gap: 92, lw: 26, mw: 48, cheek: 34, shine: true }); }],
+  b: ['Big berry, thin bar', 'Berry fills the icon, bar shrinks to a stripe', async x => { cream(x); flatBar(x, { stripes: true, Y: 850, H: 92, L: 182, W: 660 }); bigFace(x, 512, 435, 800, -4, { eye: 44, gap: 98, lw: 30, mw: 52, cheek: 38, shine: true }); }],
+  c: ['Just the berry', 'No bar at all; the biggest face', async x => { cream(x); bigFace(x, 512, 545, 900, -4, { eye: 46, gap: 100, lw: 32, mw: 56, cheek: 40, shine: true }); }],
+  d: ['Big berry on mint', 'Coloured background so it pops on the home screen', async x => { fill('#c9ecb8')(x); bigFace(x, 512, 545, 880, -4, { eye: 46, gap: 100, lw: 32, mw: 56, cheek: 40, shine: true, seeds: 2 }); }],
+  e: ['Dot eyes', 'Simplest face: two dots and a smile, nothing else', async x => { cream(x); flatBar(x, { stripes: true, Y: 850, H: 92, L: 182, W: 660 }); bigFace(x, 512, 435, 800, -4, { eye: 42, gap: 96, lw: 32, mw: 50, seeds: 3 }); }],
+  f: ['Big grin', 'Open happy mouth, reads as "happy" even when tiny', async x => { cream(x); flatBar(x, { stripes: true, Y: 850, H: 92, L: 182, W: 660 }); bigFace(x, 512, 435, 800, -4, { eye: 40, gap: 98, mouth: 'open', mw: 50, cheek: 36, shine: true }); }],
+  g: ['Happy squint', 'Closed smiling eyes, thick lines', async x => { cream(x); flatBar(x, { stripes: true, Y: 850, H: 92, L: 182, W: 660 }); bigFace(x, 512, 435, 800, -4, { eye: 42, gap: 96, closed: true, lw: 30, mw: 52, cheek: 40, seeds: 3 }); }],
+  h: ['No face', 'Big plain berry with the bar, nothing small to lose', async x => { cream(x); flatBar(x, { stripes: true, Y: 850, H: 92, L: 182, W: 660 }); bigFace(x, 512, 462, 790, -4, { eye: 0, mouth: 'none', seeds: 5, gap: -200, lw: 0 }); }],
+};
+
+(async () => {
+  await document.fonts.load('700 80px Unbounded');
+  const grid = document.getElementById('grid');
+  const save = new URLSearchParams(location.search).get('save');
+  const made = {};
+  for (const [key, [name, note, draw]] of Object.entries(OPTIONS)) {
+    const c = document.createElement('canvas'); c.width = c.height = 1024; await draw(c.getContext('2d')); made[key] = c;
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `<b>${key.toUpperCase()} · ${name}</b><small>${note}</small><div class="sizes"></div>`;
+    for (const cls of ['big', 'mid', 'small']) { const k = document.createElement('canvas'); k.width = k.height = 512; k.className = cls; k.getContext('2d').drawImage(c, 0, 0, 512, 512); card.querySelector('.sizes').appendChild(k); }
+    grid.appendChild(card);
+    if (save === key) c.toBlob(b => fetch('/save/zz-icon.webp', { method: 'POST', body: b }).then(() => document.title = 'saved'), 'image/webp', 1);
+  }
+  for (const ph of document.querySelectorAll('.phone')) for (const k of Object.keys(made)) {
+    const d = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 256;
+    c.getContext('2d').drawImage(made[k], 0, 0, 256, 256); d.appendChild(c); d.append(k.toUpperCase() + ' ' + OPTIONS[k][0]); ph.appendChild(d);
+  }
+})();
+</script>
+</body>
+</html>
