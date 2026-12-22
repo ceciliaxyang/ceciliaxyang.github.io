@@ -19,7 +19,7 @@ CREDITS = os.path.join(STICKERS, 'credits.json')
 class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store')
-        if self.path.startswith('/tools/'):
+        if self.path.startswith('/tools/') and not self.path.startswith('/tools/intro-player'): # the intro player needs to reach into the game
             # lets the sticker lab's cut-out tool use every processor core
             self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
             self.send_header('Cross-Origin-Embedder-Policy', 'credentialless')

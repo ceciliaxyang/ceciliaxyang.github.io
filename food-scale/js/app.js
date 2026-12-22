@@ -1019,3 +1019,98 @@
     if (P.get('show') === 'menu') setTimeout(() => openSettings(true), 300);
   }
 })();
+
+// ---------- Opening animation ----------
+// The letters of "Food Sort" in the title font. The ones a real food looks like are drawn as that food (donut o,
+// orange o, kiwi o, celery r), flat, with no shading or shadows; the rest stay plain type (Cecilia's pick, 21 Dec 2026). They all tumble in jumbled,
+// sort themselves into order, and the foods turn into plain letters too. Then the word glides up into the title (Cecilia, 21 Dec 2026). Tap to skip. Not shown with Reduce Motion on, or with ?nointro.
+(function intro() {
+  const h1 = document.querySelector('h1');
+  if (!h1 || matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]nointro\b/.test(location.search)) return;
+  // Each food is cut from the font's own letter (Unbounded 700 at 100px, baseline at y 0), so it is exactly the
+  // shape of the letter it turns into. Same style as the strawberry O we tried in the title: flat colors, no outlines,
+  // a darker shade on the right, and the strawberry's two greens for leaves, which may poke out of the letter.
+  let cid = 0;
+  const G1 = '#45b356', G2 = '#2f9442', FONT = 'font-family="Unbounded, sans-serif" font-weight="700" font-size="100"';
+  const glyph = (ch, extra = '') => `<text x="0" y="0" ${FONT} ${extra}>${ch}</text>`;
+  // inside: drawn only inside the letter; outside: drawn on top, may poke out
+  const cut = (ch, base, inside, outside = '') => { const id = 'ifs' + (++cid);
+    return `<clipPath id="${id}">${glyph(ch)}</clipPath>${glyph(ch, `fill="${base}"`)}<g clip-path="url(#${id})">${inside}</g>${outside}`; };
+  const rim = (ch, c, w) => glyph(ch, `fill="none" stroke="${c}" stroke-width="${w}"`); // a band just inside the letter's edge
+  const leaf = (x, y, deg, len, wid, c) => `<path transform="translate(${x} ${y}) rotate(${deg})" d="M0 0C${wid} ${len * .2} ${wid * .7} ${len} 0 ${len}C${-wid * .7} ${len} ${-wid} ${len * .2} 0 0Z" fill="${c}"/>`;
+  const sprinkle = ([x, y, r, c]) => `<rect x="${x - 4}" y="${y - 1.6}" width="8" height="3.2" rx="1.6" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`;
+  const seeds = (n, rx, ry) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return `<ellipse cx="${(39.6 + Math.cos(a) * rx).toFixed(1)}" cy="${(-28.6 + Math.sin(a) * ry).toFixed(1)}" rx="1.9" ry="2.6" fill="#2b2412"/>`; }).join('');
+  const plain = ch => glyph(ch, 'fill="#222222"'); // letters with no food that looks like them stay plain type
+  const O = '<ellipse cx="39.6" cy="-28.6" rx="36.6" ry="30.2"/>'; // the outside of the font's o, filled in: a whole fruit
+  const whole = (base, inside, outside = '') => { const id = 'ifs' + (++cid);
+    return `<clipPath id="${id}">${O}</clipPath><g fill="${base}">${O}</g><g clip-path="url(#${id})">${inside}</g>${outside}`; };
+  const FOODS = [
+    ['F', 77, plain('F')],
+    ['o', 79, cut('o', '#f78fb8', rim('o', '#e8a65c', 13) + '' + [[18, -44, 30, '#ffd23f'], [44, -51, -20, '#5ec4f0'], [64, -36, 70, '#fff'], [60, -14, -25, '#7bd389'], [36, -6, 10, '#5ec4f0'], [14, -20, -60, '#fff']].map(sprinkle).join(''))],
+    ['o', 79, whole('#f7962b', '<circle cx="26" cy="-40" r="1.6" fill="#ffb35c"/><circle cx="34" cy="-46" r="1.6" fill="#ffb35c"/><circle cx="22" cy="-28" r="1.6" fill="#ffb35c"/>', leaf(40, -57, 200, 18, 10, G2) + leaf(40, -57, 150, 20, 11, G1))],
+    ['d', 83, plain('d')],
+    [' ', 25, ''],
+    ['S', 84, plain('S')],
+    ['o', 79, whole('#7a5a32', '<ellipse cx="39.6" cy="-28.6" rx="31.5" ry="25.5" fill="#8cc63f"/><ellipse cx="39.6" cy="-28.6" rx="9" ry="7.5" fill="#f1f5d6"/>' + seeds(12, 17, 13.5))],
+    ['r', 55, cut('r', '#a8d672', '<path d="M10-52v48M17-52v48" stroke="#c6e79c" stroke-width="2.2" stroke-linecap="round"/>', leaf(40, -54, 245, 22, 10, G2) + leaf(44, -54, 215, 18, 9, G1))],
+    ['t', 60, plain('t')]
+  ];
+
+  const root = document.documentElement; root.classList.add('intro-on');
+  const ov = document.createElement('div'); ov.className = 'intro'; ov.setAttribute('aria-hidden', 'true');
+  const word = document.createElement('div'); word.className = 'intro-word';
+  const cs = getComputedStyle(h1), ls = parseFloat(cs.letterSpacing) / parseFloat(cs.fontSize) || -0.025;
+  word.style.letterSpacing = ls + 'em';
+  const slots = FOODS.map(([ch]) => { const el = document.createElement('span'); el.className = 'intro-letter'; el.textContent = ch === ' ' ? '\u00a0' : ch; word.appendChild(el); return el; });
+  const mark = document.createElement('span'); mark.style.cssText = 'display:inline-block;width:0;height:0'; word.prepend(mark); // shows where the baseline is
+  ov.appendChild(word); document.body.appendChild(ov);
+  let done = false; const anims = [];
+  const finish = () => { if (done) return; done = true; anims.forEach(a => { try { a.cancel(); } catch (e) {} }); root.classList.remove('intro-on'); ov.remove(); };
+  // ?introdebug (used by tools/intro-player.html): the animation stays on screen at its end, can't be tapped away,
+  // and hands its parts to the player so it can pause, replay and scrub through it.
+  const DEBUG = /[?&]introdebug\b/.test(location.search);
+  let started = false;
+  if (!DEBUG) ov.addEventListener('pointerdown', () => { if (!done) finish(); });
+  const fontReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  Promise.race([fontReady, new Promise(r => setTimeout(r, 1200))]).then(() => { if (!done) { started = true; play(); } });
+  setTimeout(() => { if (!started) finish(); }, 4000); // never stuck
+
+  function play() {
+    const W = innerWidth, H = innerHeight, fs = parseFloat(getComputedStyle(word).fontSize), base = mark.getBoundingClientRect().bottom;
+    const NS = 'http://www.w3.org/2000/svg', order = FOODS.map((f, i) => i).filter(i => FOODS[i][2]);
+    const U = Math.min(W * 0.27, H * 0.17, 190), PILE = [[-1, -1.25], [0.15, -1.45], [1.15, -0.85], [-1.2, 0.05], [0, -0.1], [1.2, 0.4], [-0.55, 1.2], [0.7, 1.3]];
+    const MIX = [4, 7, 1, 5, 0, 3, 6, 2]; // which pile spot each food tumbles to: out of order, so it has to sort
+    slots.forEach(s => { s.style.opacity = 0; });
+    order.forEach((i, k) => {
+      const [, adv, art] = FOODS[i], r = slots[i].getBoundingClientRect();
+      const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'intro-food'); svg.setAttribute('viewBox', `0 -80 ${adv} 84`);
+      svg.innerHTML = art; // our own drawings, written above
+      const w = fs * adv / 100, h = fs * 0.84, left = r.left, top = base - fs * 0.8;
+      Object.assign(svg.style, { left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
+      ov.appendChild(svg);
+      const [px, py] = PILE[MIX[k]], dx = W / 2 + px * U - (left + w / 2), dy = H / 2 + py * U - (top + h / 2);
+      const rot = (k % 2 ? 1 : -1) * (12 + (k * 7) % 18), pile = `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(1.35)`;
+      anims.push(svg.animate([
+        { transform: `translate(${dx}px, ${dy - 70}px) rotate(${rot * 2}deg) scale(.2)`, opacity: 0 },
+        { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(1.5)`, opacity: 1, offset: .7 },
+        { transform: pile, opacity: 1 }
+      ], { duration: 460, delay: k * 90, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'both' }));
+      anims.push(svg.animate([ // hop into its place in the word
+        { transform: pile },
+        { transform: `translate(0, 0) rotate(${-rot * .15}deg) scale(1.05)`, offset: .75 },
+        { transform: 'none' }
+      ], { duration: 720, delay: 1300 + k * 60, easing: 'cubic-bezier(.45, 0, .25, 1)', fill: 'forwards' }));
+      const t = 2500 + k * 70; // a beat to see the food word, then each food turns into its letter
+      anims.push(svg.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.92)', opacity: 0 }], { duration: 320, delay: t, easing: 'ease-in', fill: 'forwards' }));
+      anims.push(slots[i].animate([{ opacity: 0, transform: 'scale(1.08)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: t, easing: 'ease-out', fill: 'forwards' }));
+    });
+    // last: the word glides into the title while the screen behind it fades away
+    const end = 2500 + order.length * 70 + 500;
+    const hr = h1.getBoundingClientRect(), now = word.getBoundingClientRect(), sc = hr.width / now.width;
+    const glide = word.animate([{ transform: 'none' }, { transform: `translate(${hr.left - now.left}px, ${hr.top - now.top}px) scale(${sc})` }],
+      { duration: 620, delay: end, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'forwards' });
+    anims.push(glide, ov.animate([{ backgroundColor: getComputedStyle(ov).backgroundColor }, { backgroundColor: 'transparent' }], { duration: 520, delay: end + 120, fill: 'forwards' }));
+    if (DEBUG) { anims.forEach(a => a.persist && a.persist()); window.__intro = { anims, total: end + 660 }; } // keep every step, so it can scrub back
+    else glide.finished.then(finish, () => {});
+  }
+})();

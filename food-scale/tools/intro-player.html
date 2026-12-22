@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Sort opening animation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&display=swap">
+<style>
+  body { margin: 0; background: #eee8dc; font-family: Lexend, system-ui, sans-serif; color: #222; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; max-width: 900px; }
+  button { font: 600 15px Lexend, system-ui, sans-serif; border: 0; border-radius: 999px; padding: 10px 18px; background: #fff; color: #222; cursor: pointer; min-height: 44px; }
+  button[aria-pressed="true"] { background: #222; color: #fff; }
+  input[type=range] { width: min(560px, 90vw); }
+  .time { font-variant-numeric: tabular-nums; min-width: 92px; text-align: center; }
+  .frame { border-radius: 28px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.15); background: #fbf4e6; }
+  iframe { border: 0; display: block; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="replay">↻ Replay</button>
+  <button id="pause">❚❚ Pause</button>
+  <span class="time" id="time">0.00 s</span>
+</div>
+<input type="range" id="scrub" min="0" max="4000" step="10" value="0" aria-label="Move through the animation">
+<div class="bar">
+  <span>Speed</span>
+  <button data-speed="0.25">¼×</button><button data-speed="0.5">½×</button><button data-speed="1" aria-pressed="true">1×</button>
+  <span style="width:16px"></span>
+  <button data-size="390x844" aria-pressed="true">Phone</button><button data-size="1180x820">iPad</button><button data-size="1280x800">Computer</button>
+</div>
+<div class="frame" id="frame"><iframe id="game" title="Food Sort"></iframe></div>
+<script>
+const $ = id => document.getElementById(id), game = $('game');
+let speed = 1, paused = false, size = [390, 844];
+const intro = () => game.contentWindow && game.contentWindow.__intro;
+function fit() {
+  const [w, h] = size, k = Math.min(1, (innerWidth - 32) / w, (innerHeight - 200) / h);
+  game.width = w; game.height = h; game.style.width = w + 'px'; game.style.height = h + 'px';
+  $('frame').style.width = w * k + 'px'; $('frame').style.height = h * k + 'px';
+  game.style.transform = `scale(${k})`; game.style.transformOrigin = '0 0';
+}
+function replay() {
+  paused = false; $('pause').textContent = '❚❚ Pause';
+  game.src = '../index.html?introdebug&t=' + Date.now();
+  game.onload = () => {
+    const wait = () => { const i = intro(); if (!i) return setTimeout(wait, 30); $('scrub').max = i.total; i.anims.forEach(a => a.playbackRate = speed); };
+    wait();
+  };
+}
+$('replay').onclick = replay;
+$('pause').onclick = () => {
+  const i = intro(); if (!i) return;
+  paused = !paused; i.anims.forEach(a => paused ? a.pause() : a.play());
+  $('pause').textContent = paused ? '▶ Play' : '❚❚ Pause';
+};
+$('scrub').oninput = e => {
+  const i = intro(); if (!i) return;
+  paused = true; $('pause').textContent = '▶ Play';
+  i.anims.forEach(a => { a.pause(); a.currentTime = +e.target.value; });
+};
+document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => {
+  speed = +b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const i = intro(); if (i) i.anims.forEach(a => a.playbackRate = speed);
+});
+document.querySelectorAll('[data-size]').forEach(b => b.onclick = () => {
+  size = b.dataset.size.split('x').map(Number); document.querySelectorAll('[data-size]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  fit(); replay();
+});
+(function tick() {
+  const i = intro();
+  if (i && i.anims.length) { const t = Math.min(i.total, Math.max(...i.anims.map(a => a.currentTime || 0))); $('time').textContent = (t / 1000).toFixed(2) + ' s'; if (!paused) $('scrub').value = t; }
+  requestAnimationFrame(tick);
+})();
+addEventListener('resize', fit);
+fit(); replay();
+</script>
+</body>
+</html>

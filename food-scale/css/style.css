@@ -684,3 +684,13 @@ html.wheel-side .food .adds svg { width: 18px; height: 18px; }
 .board .food .adds { top: 16%; right: 6%; }
 /* Badges on the wheel only, not on sorted foods in the columns (Cecilia, 20 Dec 2026) */
 .board .food .adds { display: none; }
+
+
+/* Opening animation (js/app.js, "Opening animation"): foods drawn as letters sort themselves into "Food Sort" */
+.intro { position: fixed; inset: 0; z-index: 200; background: #fbf4e6; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+html[data-theme="sunshine"] .intro { background: #ffe6a6; } html[data-theme="rainbow"] .intro { background: #fff1bf; }
+html[data-theme="peach"] .intro { background: #ffdcd6; } html[data-theme="lavender"] .intro { background: #e4e9ff; }
+.intro-word { display: flex; align-items: baseline; font-family: "Unbounded", -apple-system, system-ui, sans-serif; font-weight: 700; font-size: min(15vw, 120px); line-height: 1; color: var(--text); transform-origin: 0 0; white-space: nowrap; }
+.intro-letter { display: inline-block; }
+.intro-food { position: fixed; overflow: visible; pointer-events: none; } /* no shadows (Cecilia) */
+html.intro-on h1 { visibility: hidden; }
