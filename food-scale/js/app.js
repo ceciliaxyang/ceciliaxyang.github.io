@@ -37,6 +37,13 @@
   let savedAt = 0;
   try { savedAt = JSON.parse(localStorage.getItem(KEY) || '{}').at || 0; } catch (e) {}
   const save = () => { savedAt = Date.now(); keep(KEY, JSON.stringify({ chart, pile, first, at: savedAt })); };
+  // Every first guess from every game, kept for Tricky foods (the grown-ups page). Starting over or playing again
+  // clears the game but not this. food id -> list of first guesses (columns 1-5), newest last, at most 20 each.
+  const HIST_KEY = 'food-scale-first-guesses';
+  let hist = {};
+  try { const h = JSON.parse(localStorage.getItem(HIST_KEY) || '{}'); if (h && typeof h === 'object') hist = h; } catch (e) {}
+  const histCount = h => Object.values(h || {}).reduce((n, a) => n + (Array.isArray(a) ? a.length : 0), 0);
+  function remember(id, n) { (hist[id] = hist[id] || []).push(n); if (hist[id].length > 20) hist[id].shift(); keep(HIST_KEY, JSON.stringify(hist)); }
   // Points, for the first guess only: 3 for exactly right, 1 for one column away.
   const POINTS = { exact: 3, close: 1 };
   function pointsFor(id) {
@@ -298,8 +305,63 @@
     v.textContent = right ? 'You got it!' : Math.abs(guess - food.col) === 1 ? 'So close!' : 'Good try!';
     $('sheet-why').textContent = !guess || right ? food.why : wrongWhy(food, guess);
     sheet.hidden = false; $('sheet-ok').focus();
+    flipOpen(id);
   }
-  function closeSheet() { sheet.hidden = true; openId = null; lastFocus?.focus?.(); }
+  function closeSheet() {
+    if (sheet.hidden || flipping) return;
+    flipClose(() => { sheet.hidden = true; openId = null; lastFocus?.focus?.(); });
+  }
+
+  // The card flips: the food you tapped in its column turns over, and its other side is the card. On close the
+  // card turns back over into the food in its spot (Cecilia, 21 Dec 2026). The food in the column hides while its
+  // card is open, so it is never on screen twice. Foods off screen, and Reduce Motion, get the plain rise instead.
+  let flipFrom = null, flipping = false;
+  const FLIP = { duration: 560, easing: 'cubic-bezier(.45, 0, .25, 1)' };
+  function flipPath(src, card) { // the same move for the food and the card, so they meet edge-on halfway
+    const S = src.getBoundingClientRect(), R = card.getBoundingClientRect();
+    const dx = (S.left + S.width / 2) - (R.left + R.width / 2), dy = (S.top + S.height / 2) - (R.top + R.height / 2), k = S.width / R.width;
+    const at = (t, deg) => `perspective(1400px) translate(${dx * (1 - t)}px, ${dy * (1 - t)}px) scale(${k + (1 - k) * t}) rotateY(${deg}deg)`;
+    const ck = R.width / S.width; // the food, measured from its own size
+    const fat = (t, deg) => `perspective(1400px) translate(${-dx * t}px, ${-dy * t}px) scale(${1 + (ck - 1) * t}) rotateY(${deg}deg)`;
+    return { S, at, fat };
+  }
+  function flipGhost(img, S) {
+    const g = img.cloneNode(true); g.removeAttribute('id'); g.className = 'flip-ghost'; g.setAttribute('aria-hidden', 'true');
+    Object.assign(g.style, { left: S.left + 'px', top: S.top + 'px', width: S.width + 'px', height: S.height + 'px' });
+    document.body.appendChild(g); return g;
+  }
+  function flipSource(id) {
+    if (calm()) return null;
+    const el = board.querySelector(`.food[data-id="${id}"]`), img = el && el.querySelector('img, .blob');
+    if (!img) return null;
+    const r = img.getBoundingClientRect();
+    return r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? { el, img } : null;
+  }
+  function flipOpen(id) {
+    const card = sheet.querySelector('.sheet'); card.style.animation = '';
+    const src = flipSource(id); flipFrom = src;
+    if (!src) return;
+    card.style.animation = 'none';
+    const { S, at, fat } = flipPath(src.img, card), g = flipGhost(src.img, S);
+    src.el.style.visibility = 'hidden'; flipping = true;
+    g.animate([{ transform: fat(0, 0) }, { transform: fat(.5, 90), offset: .5 }, { transform: fat(1, 180) }], { ...FLIP, fill: 'forwards' });
+    sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FLIP.duration * .6, easing: 'ease-out' });
+    card.animate([{ transform: at(0, -180) }, { transform: at(.5, -90), offset: .5 }, { transform: at(1, 0) }], FLIP)
+      .finished.then(() => { g.remove(); flipping = false; }, () => { g.remove(); flipping = false; });
+  }
+  function flipClose(done) {
+    const src = flipFrom; flipFrom = null;
+    const back = () => { if (src) src.el.style.visibility = ''; };
+    if (!src || calm() || !src.el.isConnected) { back(); done(); return; }
+    const card = sheet.querySelector('.sheet');
+    src.el.style.visibility = 'hidden';
+    const { S, at, fat } = flipPath(src.img, card), g = flipGhost(src.img, S);
+    flipping = true;
+    g.animate([{ transform: fat(1, -180) }, { transform: fat(.5, -90), offset: .5 }, { transform: fat(0, 0) }], { ...FLIP, fill: 'forwards' });
+    sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FLIP.duration, easing: 'ease-in', fill: 'forwards' });
+    card.animate([{ transform: at(1, 0) }, { transform: at(.5, 90), offset: .5 }, { transform: at(0, 180) }], { ...FLIP, fill: 'forwards' })
+      .finished.then(() => { back(); g.remove(); done(); sheet.getAnimations().forEach(a => a.cancel()); card.getAnimations().forEach(a => a.cancel()); flipping = false; });
+  }
   $('sheet-ok').onclick = closeSheet;
   sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
   document.addEventListener('keydown', e => {
@@ -315,7 +377,7 @@
     if (chart.includes(id) && pileEl.querySelector(`.food[data-id="${id}"]`)) { pile = pile.filter(x => !chart.includes(x)); refill(); save(); render(); return; }
     let won = null; // points this drop earns: only a food's very first guess counts
     if (!chart.includes(id)) {
-      if (!(id in first)) { first[id] = n; won = pointsFor(id); }
+      if (!(id in first)) { first[id] = n; won = pointsFor(id); remember(id, n); }
       // On the wheel, the foods after the sorted one slide along to close the gap, and a new food joins at the
       // end of the line (refill adds it there).
       const spot = pile.indexOf(id), had = pile.length;
@@ -524,7 +586,10 @@
 
   // ---------- Settings (top right): Start over and Picture credits live in its little menu ----------
   const setBtn = $('settings-btn'), setMenu = $('settings-menu');
-  function openSettings(on) { setMenu.hidden = !on; setBtn.setAttribute('aria-expanded', on); }
+  function openSettings(on) {
+    if (on) $('grown-btn').hidden = !trickyFoods(true).length; // Tricky foods shows only once there's a tricky food to see
+    setMenu.hidden = !on; setBtn.setAttribute('aria-expanded', on);
+  }
   setBtn.onclick = () => openSettings(setMenu.hidden);
   document.addEventListener('pointerdown', e => { if (!e.target.closest('.settings')) openSettings(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !setMenu.hidden) { openSettings(false); setBtn.focus(); } });
@@ -532,29 +597,15 @@
   // ---------- Picture credits: a full-height sheet, like the ones in iPhone apps ----------
   // It slides up from the bottom over a dimmed page. Swipe it down (from the top bar, or from the list when it is
   // scrolled to the top), tap the dimmed page, press Done or Escape, and it slides away.
-  let credits = null;
-  function creditsSheet() {
-    if (credits) return credits;
-    const wrap = document.createElement('div'); wrap.className = 'psheet-wrap'; wrap.hidden = true;
-    wrap.innerHTML = `<div class="psheet-dim"></div><section class="psheet" role="dialog" aria-modal="true" aria-labelledby="psheet-title">
-      <div class="psheet-top"><span class="psheet-grab" aria-hidden="true"></span><h2 id="psheet-title">Picture credits</h2><button type="button" class="psheet-done">Done</button></div>
-      <div class="psheet-body"><p>The food stickers are cut out from photos on Wikimedia Commons and Unsplash. Each link goes to the original photo and its author.</p><ul class="psheet-list"></ul></div></section>`;
+  // makeSheet(name, title, html, fill): a sheet like Picture credits. fill(body) runs each time it opens.
+  function makeSheet(name, title, html, fill) {
+    const wrap = document.createElement('div'); wrap.className = 'psheet-wrap psheet-' + name; wrap.hidden = true;
+    wrap.innerHTML = `<div class="psheet-dim"></div><section class="psheet" role="dialog" aria-modal="true" aria-labelledby="psheet-title-${name}">
+      <div class="psheet-top"><span class="psheet-grab" aria-hidden="true"></span><h2 id="psheet-title-${name}">${title}</h2><button type="button" class="psheet-done">Done</button></div>
+      <div class="psheet-body">${html}</div></section>`;
     document.body.appendChild(wrap);
     const sheetEl = wrap.querySelector('.psheet'), dim = wrap.querySelector('.psheet-dim'), body = wrap.querySelector('.psheet-body'), top = wrap.querySelector('.psheet-top');
-    let filled = false, lastFocus = null;
-    const fill = () => {
-      if (filled) return; filled = true;
-      fetch('stickers/credits.json').then(r => r.json()).then(c => {
-        const ul = wrap.querySelector('.psheet-list');
-        FOODS.forEach(f => {
-          const cr = c[f.id]; if (!cr) return;
-          const li = document.createElement('li'), img = document.createElement('img'), a = document.createElement('a');
-          img.src = `stickers/${f.id}.webp`; img.alt = ''; img.loading = 'lazy'; img.width = img.height = 44;
-          a.href = cr.page; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${f.name}${f.type ? ' (' + f.type + ')' : ''}`;
-          li.append(img, a); ul.appendChild(li);
-        });
-      }).catch(() => { filled = false; });
-    };
+    let lastFocus = null;
     // Moving the sheet: y is how far down it has been pulled, in pixels
     const setY = (y, animate) => {
       sheetEl.style.transition = dim.style.transition = animate ? '' : 'none';
@@ -562,7 +613,7 @@
       dim.style.opacity = y ? String(Math.max(0, 1 - y / sheetEl.offsetHeight)) : '';
     };
     const open = () => {
-      lastFocus = document.activeElement; fill(); wrap.hidden = false; body.scrollTop = 0;
+      lastFocus = document.activeElement; fill(body); wrap.hidden = false; body.scrollTop = 0;
       setY(0, true); void sheetEl.offsetWidth; wrap.classList.add('open');
       document.documentElement.classList.add('psheet-on');
       wrap.querySelector('.psheet-done').focus({ preventScroll: true });
@@ -604,10 +655,83 @@
     dim.onclick = close;
     wrap.querySelector('.psheet-done').onclick = close;
     wrap.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
-    credits = { open, close };
-    return credits;
+    return { open, close };
   }
+  let credits = null, creditsFilled = false;
+  function fillCredits(body) {
+    if (creditsFilled) return; creditsFilled = true;
+    fetch('stickers/credits.json').then(r => r.json()).then(c => {
+      const ul = body.querySelector('.psheet-list');
+      FOODS.forEach(f => {
+        const cr = c[f.id]; if (!cr) return;
+        const li = document.createElement('li'), img = document.createElement('img'), a = document.createElement('a');
+        img.src = `stickers/${f.id}.webp`; img.alt = ''; img.loading = 'lazy'; img.width = img.height = 44;
+        a.href = cr.page; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${f.name}${f.type ? ' (' + f.type + ')' : ''}`;
+        li.append(img, a); ul.appendChild(li);
+      });
+    }).catch(() => { creditsFilled = false; });
+  }
+  const creditsSheet = () => credits || (credits = makeSheet('credits', 'Picture credits',
+    '<p>The food stickers are cut out from photos on Wikimedia Commons and Unsplash. Each link goes to the original photo and its author.</p><ul class="psheet-list"></ul>', fillCredits));
   $('credits-btn').onclick = () => { openSettings(false); creditsSheet().open(); };
+
+  // ---------- Tricky foods (for grown-ups) ----------
+  // In the Settings menu, once there is something to show. It lists the foods a child put in a different column
+  // on their first try, in two groups: thought it was healthier, and thought it was less healthy. Most off first.
+  // Nothing leaves the device.
+  $('grown-btn').onclick = () => { openSettings(false); trickySheet().open(); };
+  let tricky = null, trickyAll = true;
+  function trickyFoods(all) {
+    const out = [];
+    FOODS.forEach(f => {
+      const tries = all ? (hist[f.id] || []) : (typeof first[f.id] === 'number' && chart.includes(f.id) ? [first[f.id]] : []);
+      const misses = tries.filter(g => typeof g === 'number' && g !== f.col);
+      if (!misses.length) return;
+      const g = misses[misses.length - 1]; // the latest miss is the one shown
+      out.push({ f, g, times: misses.length, off: Math.abs(g - f.col) });
+    });
+    return out.sort((a, b) => b.off - a.off || b.times - a.times || a.f.name.localeCompare(b.f.name));
+  }
+  function fillTricky(body) {
+    body.querySelectorAll('.tricky-tabs button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.all === '1') === trickyAll));
+    const list = body.querySelector('.tricky-list'), items = trickyFoods(trickyAll);
+    list.textContent = '';
+    if (!items.length) {
+      list.innerHTML = `<p class="tricky-empty">${(trickyAll ? histCount(hist) : Object.keys(first).length) ? 'No tricky foods yet. Every first guess was right!' : 'Nothing here yet. Foods show up here after your kid sorts them.'}</p>`;
+      return;
+    }
+    [['Thought it was healthier', x => x.g > x.f.col], ['Thought it was less healthy', x => x.g < x.f.col]].forEach(([title, keepIt]) => {
+      const group = items.filter(keepIt); if (!group.length) return;
+      const h = document.createElement('h3'); h.className = 'tricky-group'; h.textContent = title; list.appendChild(h);
+      group.forEach(({ f, g, times }) => {
+        // The food on a little board of the five columns: it sits in its real column, and a gray ghost of it
+        // sits in the column they guessed (Cecilia's pick, 21 Dec 2026).
+        const row = document.createElement('div'); row.className = 'tricky-food';
+        row.innerHTML = `<div class="tricky-head"><h4></h4>${times > 1 ? `<span class="tricky-times">${times} times</span>` : ''}</div>
+          <div class="tricky-board" role="img"></div>`;
+        row.querySelector('h4').textContent = f.name + (f.type ? ` (${f.type})` : '');
+        const boardEl = row.querySelector('.tricky-board');
+        boardEl.setAttribute('aria-label', `First guess ${COLS[g - 1].name}. Really ${COLS[f.col - 1].name}.`);
+        COLS.forEach((c, k) => {
+          const n = k + 1, cell = document.createElement('div');
+          cell.className = 'tricky-cell' + (n === f.col ? ' real' : n === g ? ' guess' : ''); cell.dataset.n = n;
+          if (n === f.col || n === g) cell.appendChild(picture(f));
+          const name = document.createElement('span'); name.textContent = c.name; cell.appendChild(name);
+          boardEl.appendChild(cell);
+        });
+        list.appendChild(row);
+      });
+    });
+  }
+  const trickySheet = () => {
+    if (tricky) return tricky;
+    tricky = makeSheet('tricky', 'Tricky foods',
+      `<div class="tricky-tabs" role="group" aria-label="Which games"><button type="button" data-all="1">All games</button><button type="button" data-all="0">This game</button></div>
+      <div class="tricky-list"></div>`, fillTricky);
+    const body = document.querySelector('.psheet-tricky .psheet-body');
+    body.querySelectorAll('.tricky-tabs button').forEach(b => b.onclick = () => { trickyAll = b.dataset.all === '1'; fillTricky(body); });
+    return tricky;
+  };
 
   // ---------- Drag and drop (mouse, finger or pen) ----------
   let drag = null;
@@ -1008,6 +1132,10 @@
       if (!Array.isArray(s) || !s.length) return;
       const seen = new Set(), board = topTen([...getScores(), ...s].filter(x => x && !seen.has(x.at) && seen.add(x.at)));
       keep(SCORES_KEY, JSON.stringify(board));
+    });
+    get(HIST_KEY).then(v => { // the device's guesses win if it has more of them (the browser storage was cleared)
+      let h = null; try { h = JSON.parse(v || 'null'); } catch (e) {}
+      if (h && typeof h === 'object' && histCount(h) > histCount(hist)) { hist = h; try { localStorage.setItem(HIST_KEY, v); } catch (e) {} }
     });
     get(BEST_KEY).then(v => { try { if (v && +v > (+localStorage.getItem(BEST_KEY) || 0)) localStorage.setItem(BEST_KEY, v); } catch (e) {} });
   }

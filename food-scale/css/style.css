@@ -694,3 +694,43 @@ html[data-theme="peach"] .intro { background: #ffdcd6; } html[data-theme="lavend
 .intro-letter { display: inline-block; }
 .intro-food { position: fixed; overflow: visible; pointer-events: none; } /* no shadows (Cecilia) */
 html.intro-on h1 { visibility: hidden; }
+
+/* Card flip (js/app.js, "The card flips"): the food turns over and its other side is the card */
+.sheet, .flip-ghost { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-ghost { position: fixed; z-index: 71; margin: 0; pointer-events: none; object-fit: contain; }
+
+/* Tricky foods in the Settings menu: shown only once there is a tricky food */
+.menu-item.menu-grown[hidden] { display: none; }
+
+/* Tricky foods sheet */
+.tricky-tabs { display: flex; background: #f3f0ea; border-radius: 999px; padding: 4px; margin: 10px 0 6px; }
+.tricky-tabs button { flex: 1; border: 0; background: none; border-radius: 999px; padding: 9px; font: 500 14px "Lexend", -apple-system, system-ui, sans-serif; color: #6a6a6a; cursor: pointer; }
+.tricky-tabs button[aria-pressed="true"] { background: #fff; color: #111; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+.tricky-group { margin: 30px 4px 14px; font: 700 28px/32px "Unbounded", -apple-system, system-ui, sans-serif; letter-spacing: -.9px; color: #111; text-wrap: balance; }
+.tricky-food { padding: 14px 0 16px; } /* no card behind each food (Cecilia) */
+.tricky-food + .tricky-food { border-top: 1px solid rgba(0, 0, 0, .06); }
+.tricky-head { display: flex; align-items: baseline; gap: 8px; margin: 0 4px 10px; }
+.tricky-food h4 { flex: 1; margin: 0; font: 600 16px/20px "Unbounded", -apple-system, system-ui, sans-serif; letter-spacing: -.3px; color: #111; }
+/* the little board: five columns in the game's colors; the real one bright with the food, the guess a gray ghost */
+.tricky-board { display: flex; gap: 4px; }
+.tricky-cell { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tricky-cell::before { content: ""; display: block; width: 100%; height: 52px; border-radius: 12px; background: var(--tint); opacity: .35; }
+.tricky-cell.real::before { opacity: 1; }
+.tricky-cell.guess::before { opacity: 1; background: #ece8e0; }
+.tricky-cell img, .tricky-cell .blob { position: absolute; width: 44px; height: 44px; margin-top: 4px; object-fit: contain; }
+.tricky-cell { position: relative; }
+.tricky-cell.guess img, .tricky-cell.guess .blob { opacity: .35; filter: grayscale(1); }
+.tricky-cell span { font-size: 11px; line-height: 13px; color: #8a8a8a; text-align: center; }
+.tricky-cell.real span { color: #222; font-weight: 600; }
+.tricky-cell[data-n="1"] { --tint: var(--c1); } .tricky-cell[data-n="2"] { --tint: var(--c2); } .tricky-cell[data-n="3"] { --tint: var(--c3); }
+.tricky-cell[data-n="4"] { --tint: var(--c4); } .tricky-cell[data-n="5"] { --tint: var(--c5); }
+.tricky-times { font-size: 12px; color: #6a6a6a; white-space: nowrap; }
+.psheet-body .tricky-empty { text-align: center; margin: 40px 10px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Done on the slide-up sheets: a small black pill, like "Got it" on the food card */
+.psheet-done { top: 14px; right: 12px; height: 36px; padding: 0 18px; border-radius: 999px; background: #222; color: #fff;
+  font: 500 15px/20px "Lexend", -apple-system, system-ui, sans-serif; transition: transform .15s ease, opacity .15s ease; }
+.psheet-done:hover { opacity: .85; }
+.psheet-done:active { transform: scale(.96); }
+.psheet-done:focus-visible { outline: 2px solid #222; outline-offset: 3px; }
