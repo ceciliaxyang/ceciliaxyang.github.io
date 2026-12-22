@@ -1,0 +1,15 @@
+/* Plain info pages (privacy.html, support.html): same type as the game, a white page, easy to read on a phone */
+body { font: 17px/1.55 "Lexend", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #222; background: #fff; max-width: 640px; margin: 0 auto; padding: 40px 24px 64px; }
+.back { display: inline-flex; align-items: center; gap: 6px; color: #6a6a6a; text-decoration: none; font-size: 15px; }
+.back:hover { color: #222; }
+h1 { font: 700 40px/44px "Unbounded", -apple-system, system-ui, sans-serif; letter-spacing: -1.2px; color: #000; margin: 28px 0 8px; }
+h2 { font: 600 20px/26px "Unbounded", -apple-system, system-ui, sans-serif; letter-spacing: -.4px; color: #111; margin: 36px 0 8px; }
+p, li { color: #333; }
+.lead { font-size: 19px; color: #222; }
+.updated { color: #8a8a8a; font-size: 14px; margin: 0 0 24px; }
+.box { background: #f2f8ec; border-radius: 24px; padding: 18px 22px; margin: 20px 0; }
+.box p { margin: 0; color: #1f4a12; font-weight: 500; }
+ul { padding-left: 22px; }
+li { margin: 6px 0; }
+a { color: inherit; }
+.contact { display: inline-block; margin: 8px 0; padding: 14px 24px; border-radius: 999px; background: #222; color: #fff; text-decoration: none; font-weight: 500; }
