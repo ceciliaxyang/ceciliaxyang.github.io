@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 rm -rf www && mkdir -p www/css www/js www/fonts www/stickers
 # no pinch-zoom in the app (the website keeps it), and fonts/fonts.css in place of Google Fonts
 perl -ne 's|initial-scale=1, viewport-fit=cover|initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover|; next if /fonts\.(googleapis|gstatic)\.com/; s|(<link rel="stylesheet" href="css/style.css[^"]*">)|<link rel="stylesheet" href="fonts/fonts.css">\n$1|; print' index.html > www/index.html
-cp credits.html www/
+# credits.html (the website's credits page, with links) stays out: in the app, Picture credits is plain text
 cp css/style.css www/css/
 cp js/app.js js/foods.js www/js/
 cp fonts/*.woff2 fonts/fonts.css www/fonts/

@@ -629,7 +629,10 @@ html[data-mat] .toast { transition: none; } /* option previews: show the toast s
 .psheet-list li { display: flex; align-items: center; gap: 12px; padding: 6px 0; overflow-wrap: anywhere; font-size: 15px; }
 .psheet-list li + li { border-top: 1px solid rgba(0, 0, 0, .05); }
 .psheet-list img { width: 44px; height: 44px; flex: none; object-fit: contain; }
-.psheet-list a { color: #111; text-decoration: none; }
+.psheet-list li > div { display: flex; flex-direction: column; min-width: 0; padding: 4px 0; }
+.psheet-list .cr-name { color: #111; font-weight: 500; }
+.psheet-list .cr-by { color: #4a4a4a; font-size: 13px; line-height: 18px; }
+.psheet-list .cr-src { color: #8a8a8a; font-size: 12px; line-height: 16px; }
 html.psheet-on body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .psheet, .psheet-dim { transition-duration: .01s; } }
 .settings-menu .menu-div.phone-only { display: none; }

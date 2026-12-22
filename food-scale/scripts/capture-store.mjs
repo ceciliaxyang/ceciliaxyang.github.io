@@ -87,11 +87,20 @@ async function main() {
     for (const [slug, w, h, dpr] of DEVICES) {
       let slots = 60;
       // each screen in a fresh private window, so nothing carries over from the last one
-      const shot = async (name, query, act) => {
+      // headless Chrome now and then stalls on a window: give each screen 45 seconds, then try it again
+      const shot = async (...a) => {
+        for (let tries = 0; ; tries++) {
+          let timer; const ok = await Promise.race([shotOnce(...a).then(() => true), new Promise(r => { timer = setTimeout(() => r(false), 45000); })]);
+          clearTimeout(timer); if (ok) return;
+          if (tries >= 2) throw new Error(`stuck on ${a[0]}`);
+          console.error(`retrying ${a[0]}`);
+        }
+      };
+      const shotOnce = async (name, query, act) => {
         const { browserContextId } = await send('Target.createBrowserContext');
         const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
         const { sessionId: s } = await send('Target.attachToTarget', { targetId, flatten: true });
-        await send('Page.enable', {}, s); await send('Runtime.enable', {}, s);
+        await send('Page.enable', {}, s); await send('Runtime.enable', {}, s); await send('Page.bringToFront', {}, s);
         await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dpr, mobile: true }, s);
         await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }, s);
         await send('Page.addScriptToEvaluateOnNewDocument', { source: seedScript(slug, slots) }, s);
@@ -100,8 +109,10 @@ async function main() {
         const run = async (js, wait = 0) => { const r = await send('Runtime.evaluate', { expression: `(async () => { ${js} })()`, awaitPromise: true, returnByValue: true }, s); if (wait) await sleep(wait); return r.result.value; };
         await run(`await document.fonts.ready; document.querySelectorAll('img').forEach(i => i.loading = 'eager');
           await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));`);
-        if (act) await act(run);
+        if (act) await act(run, (m, params) => send(m, params, s));
         if (name) {
+          // the newest window to the front first: a window left behind can stall the screenshot
+          await send('Page.bringToFront', {}, s); await sleep(200);
           const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }, s);
           const file = join(OUT, `${slug}-${name}.png`); writeFileSync(file, Buffer.from(data, 'base64')); console.log(file);
         }
@@ -110,9 +121,16 @@ async function main() {
       // first, how many foods this wheel holds
       await shot(null, '?nointro', async run => { slots = (await run(`return document.querySelectorAll('#pile .food').length;`)); });
       await shot('1-board', '?nointro');
-      await shot('2-right-guess', '?nointro', run => run(`
-        const b = document.querySelector('#pile .food[data-id="cherries"]'); b.focus();
-        b.dispatchEvent(new KeyboardEvent('keydown', { key: '5', bubbles: true })); document.activeElement.blur();`, 1600));
+      // a finger mid-drag: cherries (blueberries on iPad, where they sit in the middle of the wheel) lifted off the wheel and held over Super healthy, which lights up; the finger is just inside its left edge so the food hangs over the line
+      // a finger mid-drag: cherries (blueberries on iPad, where they sit in the middle of the wheel) lifted off the wheel and held over Super healthy, which lights up; the finger is just inside its left edge so the food hangs over the line
+      // (pointer events made in the page: a real touch held down stalls the headless screenshot)
+      await shot('2-dragging', '?nointro', run => run(`
+        const el = document.querySelector('#pile .food[data-id="${slug === 'ipad' ? 'blueberries' : 'cherries'}"]'), r = el.getBoundingClientRect();
+        const q = document.querySelector('.col[data-n="5"]').getBoundingClientRect();
+        const x0 = r.x + r.width / 2, y0 = r.y + r.height / 2, x1 = q.x + 16, y1 = q.y + q.height * ${slug === 'ipad' ? .6 : .76};
+        const ev = (type, x, y, on) => (on || window).dispatchEvent(new PointerEvent(type, { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+        ev('pointerdown', x0, y0, el);
+        for (let i = 1; i <= 24; i++) { const t = i / 24; ev('pointermove', x0 + (x1 - x0) * t * t, y0 + (y1 - y0) * Math.sqrt(t)); await new Promise(r => setTimeout(r, 16)); }`, 600));
       await shot('3-food-card', '?nointro', run => run(`
         document.querySelector('.board .food[data-id="watermelon"]').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));`, 1200));
       await shot('4-tricky-foods', '?nointro', run => run(`

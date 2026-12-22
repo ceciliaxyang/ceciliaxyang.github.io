@@ -664,15 +664,20 @@
       const ul = body.querySelector('.psheet-list');
       FOODS.forEach(f => {
         const cr = c[f.id]; if (!cr) return;
-        const li = document.createElement('li'), img = document.createElement('img'), a = document.createElement('a');
+        // Plain text, no links: nothing in the app leads outside it (Apple's Kids section).
+        const li = document.createElement('li'), img = document.createElement('img'), txt = document.createElement('div');
         img.src = `stickers/${f.id}.webp`; img.alt = ''; img.loading = 'lazy'; img.width = img.height = 44;
-        a.href = cr.page; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${f.name}${f.type ? ' (' + f.type + ')' : ''}`;
-        li.append(img, a); ul.appendChild(li);
+        const line = (cls, t) => { const el = document.createElement('span'); el.className = cls; el.textContent = t; txt.appendChild(el); };
+        line('cr-name', `${f.name}${f.type ? ' (' + f.type + ')' : ''}`);
+        const lic = cr.source === 'Unsplash' ? '' : cr.license === 'Public domain' ? ', public domain' : `, ${cr.license}`;
+        line('cr-by', cr.by ? `Photo by ${cr.by}${lic}` : `Public domain`);
+        line('cr-src', cr.file ? `${cr.source}: ${cr.file}` : cr.source);
+        li.append(img, txt); ul.appendChild(li);
       });
     }).catch(() => { creditsFilled = false; });
   }
   const creditsSheet = () => credits || (credits = makeSheet('credits', 'Picture credits',
-    '<p>The food stickers are cut out from photos on Wikimedia Commons and Unsplash. Each link goes to the original photo and its author.</p><ul class="psheet-list"></ul>', fillCredits));
+    '<p>The food stickers are cut out from photos on Wikimedia Commons and Unsplash. Below is who took each photo, its license, and where to find the original.</p><ul class="psheet-list"></ul>', fillCredits));
   $('credits-btn').onclick = () => { openSettings(false); creditsSheet().open(); };
 
   // ---------- Tricky foods (for grown-ups) ----------
@@ -735,6 +740,9 @@
 
   // ---------- Drag and drop (mouse, finger or pen) ----------
   let drag = null;
+  // The dragged food is 230% of a food sitting in a column, but never wider than 30% of the screen: on a phone the
+  // column foods are already big for the screen, so 230% there was too much (about 132px on an iPhone, 182px on an iPad).
+  const GHOST_SIZE = 2.3, GHOST_MAX = .3;
   // A drag that loses its finger (a second finger, the app going to the background, the browser taking over the
   // touch) is cleared away, so a sticker never stays stuck in mid-air or faded.
   function clearStray() {
@@ -798,8 +806,11 @@
       drag.moving = true; drag.el.classList.add('lifted');
       try { drag.el.setPointerCapture(drag.pid); } catch (e) {} // keep getting this finger's moves wherever it goes
       const g = document.createElement('div'); g.className = 'ghost'; g.appendChild(picture(byId[drag.id])); document.body.appendChild(g); drag.ghost = g;
+      // The food in the hand is GHOST_SIZE times a food sitting in a column (Cecilia), so it grows and shrinks with the layout
+      const inCol = board.querySelector('.col .food img')?.getBoundingClientRect().width;
+      drag.size = Math.round(Math.min(inCol ? inCol * GHOST_SIZE : 110, innerWidth * GHOST_MAX)); g.style.width = drag.size + 'px';
     }
-    drag.ghost.style.transform = `translate(${e.clientX - 55}px, ${e.clientY - 62}px)`;
+    drag.ghost.style.transform = `translate(${e.clientX - drag.size / 2}px, ${e.clientY - drag.size * .56}px)`;
     const under = document.elementFromPoint(e.clientX, e.clientY);
     const target = under?.closest('.col') || (drag.placed && under?.closest('.tray')) || null;
     if (target !== drag.target) { drag.target?.classList.remove('over'); target?.classList.add('over'); drag.target = target; }
